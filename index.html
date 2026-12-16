@@ -3,20 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>星海召唤 · JSDMirror 镜像版</title>
+<title>星海召唤 · 邮箱账号版</title>
 <style>
 :root{
-  --blue:#3b9eff;
-  --blue-deep:#1d6fe0;
-  --blue-soft:#e8f3ff;
-  --pink:#ff6eb8;
-  --pink-deep:#d94494;
-  --pink-soft:#fff0f8;
-  --white:#ffffff;
-  --ink:#1f2a44;
-  --muted:#6c7a96;
-  --border:#d6e4fa;
-  --radius:16px;
+  --blue:#3b9eff; --blue-deep:#1d6fe0; --blue-soft:#e8f3ff;
+  --pink:#ff6eb8; --pink-deep:#d94494; --pink-soft:#fff0f8;
+  --white:#ffffff; --ink:#1f2a44; --muted:#6c7a96; --border:#d6e4fa;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;min-height:100%}
@@ -37,458 +29,166 @@ body{
   45%{transform:translate(-5px,-3px)}60%{transform:translate(5px,4px)}
   75%{transform:translate(-3px,2px)}90%{transform:translate(1px,-1px)}
 }
-
 .topbar{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
-  position:sticky;top:0;z-index:20;
-  background:rgba(255,255,255,.88);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border);
 }
-.brand{
-  font-size:17px;font-weight:900;letter-spacing:.5px;
-  background:linear-gradient(90deg,var(--blue),var(--pink));
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  white-space:nowrap;
-}
+.brand{font-size:17px;font-weight:900;letter-spacing:.5px;background:linear-gradient(90deg,var(--blue),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
 .hud-group{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.hud{
-  display:flex;align-items:center;gap:4px;
-  padding:5px 9px;border-radius:999px;
-  background:var(--white);border:1px solid var(--border);
-  font-size:12px;font-weight:800;
-  box-shadow:0 4px 12px rgba(59,158,255,.08);
-}
-.hud.power{color:var(--pink-deep)}
-.hud.dia{color:var(--blue-deep)}
+.hud{display:flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;background:#fff;border:1px solid var(--border);font-size:12px;font-weight:800}
+.hud.power{color:var(--pink-deep)} .hud.dia{color:var(--blue-deep)}
+.user-chip{display:flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:#fff;border:1px solid var(--border);font-size:12px;font-weight:800;max-width:160px}
+.user-chip .nick{max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--blue-deep)}
+.logout-btn{border:1px solid var(--border);background:#fff;color:var(--muted);font-family:inherit;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;cursor:pointer}
 
-.tabbar{
-  display:flex;gap:6px;padding:10px 14px;
-  background:rgba(255,255,255,.88);
-  border-bottom:1px solid var(--border);
-  position:sticky;top:58px;z-index:19;
-  backdrop-filter:blur(12px);
-}
-.tabbar button{
-  flex:1;border:1px solid transparent;background:transparent;
-  color:var(--muted);font-family:inherit;font-size:13px;font-weight:800;
-  padding:9px 6px;border-radius:12px;cursor:pointer;transition:.2s;
-}
-.tabbar button.active{
-  color:var(--white);
-  background:linear-gradient(135deg,var(--blue),var(--pink));
-  box-shadow:0 6px 16px rgba(255,110,184,.28);
-}
-.tabbar button:active{transform:scale(.97)}
+.tabbar{display:flex;gap:6px;padding:10px 14px;background:rgba(255,255,255,.88);border-bottom:1px solid var(--border);position:sticky;top:58px;z-index:19;backdrop-filter:blur(12px)}
+.tabbar button{flex:1;border:1px solid transparent;background:transparent;color:var(--muted);font-family:inherit;font-size:13px;font-weight:800;padding:9px 6px;border-radius:12px;cursor:pointer;transition:.2s}
+.tabbar button.active{color:var(--white);background:linear-gradient(135deg,var(--blue),var(--pink));box-shadow:0 6px 16px rgba(255,110,184,.28)}
 
 .content{flex:1;padding:16px 16px 90px;position:relative}
-.panel{display:none}
-.panel.active{display:block}
-
-.banner{
-  position:relative;overflow:hidden;
-  border-radius:20px;
-  background:linear-gradient(135deg,#e9f4ff 0%,#ffffff 48%,#ffeef7 100%);
-  border:1px solid var(--border);
-  box-shadow:0 12px 32px rgba(59,158,255,.12);
-  padding:20px 18px;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin-bottom:18px;
-}
-.banner h1{margin:0;font-size:22px;color:var(--ink);letter-spacing:1px}
-.banner p{margin:8px 0 0;font-size:12px;color:var(--muted)}
-.banner-preview{display:flex;gap:8px;flex-shrink:0}
-.b-pill{
-  width:52px;height:70px;border-radius:12px;overflow:hidden;
-  border:2px solid var(--pink);background:#fff;
-  box-shadow:0 6px 16px rgba(255,110,184,.25);
-  animation:floaty 3s ease-in-out infinite;
-  position:relative;
-}
+.panel{display:none} .panel.active{display:block}
+.banner{position:relative;overflow:hidden;border-radius:20px;background:linear-gradient(135deg,#e9f4ff 0%,#ffffff 48%,#ffeef7 100%);border:1px solid var(--border);box-shadow:0 12px 32px rgba(59,158,255,.12);padding:20px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.banner h1{margin:0;font-size:22px} .banner p{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.banner-preview{display:flex;gap:8px}
+.b-pill{width:52px;height:70px;border-radius:12px;overflow:hidden;border:2px solid var(--pink);background:#fff;box-shadow:0 6px 16px rgba(255,110,184,.25);animation:floaty 3s ease-in-out infinite;position:relative}
 .b-pill:nth-child(2){animation-delay:.5s;border-color:var(--blue)}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-.b-pill img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+.b-pill img{width:100%;height:100%;object-fit:cover;display:block}
 
 .pull-area{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pull-btn{
-  border:none;border-radius:16px;padding:16px 12px;
-  font-family:inherit;color:#fff;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:4px;
-  background:linear-gradient(135deg,var(--blue),var(--blue-deep));
-  box-shadow:0 10px 22px rgba(59,158,255,.32);
-  transition:.15s;
-}
-.pull-btn.ten{
-  background:linear-gradient(135deg,var(--pink),var(--pink-deep));
-  box-shadow:0 10px 22px rgba(255,110,184,.32);
-}
-.pull-btn:active{transform:scale(.96)}
-.pb-main{font-size:16px;font-weight:900;letter-spacing:1px}
-.pb-cost{font-size:12px;opacity:.9}
+.pull-btn{border:none;border-radius:16px;padding:16px 12px;font-family:inherit;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(135deg,var(--blue),var(--blue-deep));box-shadow:0 10px 22px rgba(59,158,255,.32)}
+.pull-btn.ten{background:linear-gradient(135deg,var(--pink),var(--pink-deep));box-shadow:0 10px 22px rgba(255,110,184,.32)}
+.pb-main{font-size:16px;font-weight:900} .pb-cost{font-size:12px;opacity:.9}
 .hint{margin-top:14px;text-align:center;font-size:12px;color:var(--muted)}
-.rate-note{
-  margin-top:16px;padding:12px 14px;border-radius:14px;
-  background:#fff;border:1px solid var(--border);font-size:12px;color:var(--muted);
-  line-height:1.7;
-}
+.rate-note{margin-top:16px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--border);font-size:12px;color:var(--muted);line-height:1.7}
 .rate-note b{color:var(--blue-deep)}
 
-/* 卡片网格 */
 .dex-section{margin-bottom:24px}
-.dex-title{
-  font-size:15px;font-weight:900;margin:0 0 12px;
-  display:flex;align-items:center;gap:8px;
-}
+.dex-title{font-size:15px;font-weight:900;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .dex-count{font-size:12px;color:var(--muted);font-weight:500}
-.card-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
-  gap:12px;
-  align-items:start;
-}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:start}
 
-/* 卡片本体：严格统一 3:4 */
-.card{
-  position:relative;
-  width:100%;
-  aspect-ratio:3 / 4;
-  height:auto;
-  min-height:0;
-  border-radius:14px;
-  perspective:1000px;
-  cursor:pointer;
-  overflow:hidden;
-  --rc:var(--blue);
-  --rc-soft:rgba(59,158,255,.25);
-}
+.card{position:relative;width:100%;aspect-ratio:3/4;border-radius:14px;perspective:1000px;cursor:pointer;overflow:hidden;container-type:size;--rc:var(--blue);--rc-soft:rgba(59,158,255,.25)}
 .card.r-R{--rc:#7c9cbf;--rc-soft:rgba(124,156,191,.3)}
 .card.r-SR{--rc:#5c8dff;--rc-soft:rgba(92,141,255,.35)}
 .card.r-SSR{--rc:#ff6eb8;--rc-soft:rgba(255,110,184,.38)}
 .card.r-UR{--rc:#ff4fa8;--rc-soft:rgba(255,79,168,.45)}
 .card.locked{filter:grayscale(.6);opacity:.92}
-
-.card-inner{
-  position:absolute;inset:0;
-  border-radius:inherit;
-  transform-style:preserve-3d;
-  transition:transform .6s cubic-bezier(.22,.85,.3,1);
-}
+.card-inner{position:absolute;inset:0;border-radius:inherit;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.22,.85,.3,1)}
 .card.flipped .card-inner{transform:rotateY(180deg)}
-
-.card-face{
-  position:absolute;inset:0;
-  border-radius:inherit;
-  overflow:hidden;
-  backface-visibility:hidden;
-  -webkit-backface-visibility:hidden;
-  background:#fff;
-  border:2px solid var(--rc);
-  box-shadow:0 8px 20px rgba(31,42,68,.12);
-}
-
-/* 正面：图片绝对铺满 + 底部信息条绝对贴底 */
-.card-face.front{
-  background:linear-gradient(165deg,#f4f9ff,#ffffff 65%,#fff2f9);
-}
-.card-img-wrap{
-  position:absolute;
-  inset:0;
-  overflow:hidden;
-  background:#eef5ff;
-  z-index:1;
-}
-.card-img{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  object-position:center 22%;
-  display:block;
-  transition:transform .35s;
-}
-.card:hover .card-img{transform:scale(1.04)}
-.card-placeholder{
-  position:absolute;
-  inset:0;
-  display:flex;align-items:center;justify-content:center;
-  font-size:40px;color:var(--muted);
-  background:linear-gradient(135deg,#e8f3ff,#fff0f8);
-}
+.card-face{position:absolute;inset:0;border-radius:inherit;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border:2px solid var(--rc);box-shadow:0 8px 20px rgba(31,42,68,.12)}
+.card-face.front{background:linear-gradient(165deg,#f4f9ff,#ffffff 65%,#fff2f9)}
+.card-img-wrap{position:absolute;inset:0;overflow:hidden;background:#eef5ff;z-index:1}
+.card-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;transition:transform .35s}
+.card-badge{position:absolute;top:0;left:0;z-index:4;font-size:11px;font-weight:900;color:#fff;padding:3px 9px;border-bottom-right-radius:10px;background:var(--rc);line-height:1.4}
+.card-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:22px 9px 7px;background:linear-gradient(0deg,rgba(255,255,255,.98) 15%,rgba(255,255,255,.88) 55%,transparent);display:flex;flex-direction:column;gap:2px}
+.card-name{font-size:13px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-power{font-size:12px;font-weight:800;color:var(--pink-deep)}
+.flip-hint{position:absolute;top:6px;right:6px;z-index:5;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.88);border:1px solid var(--border);color:var(--blue-deep);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.card-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--muted);background:linear-gradient(135deg,#e8f3ff,#fff0f8)}
 .card-placeholder svg{width:88%;height:auto;display:block}
 
-.card-badge{
-  position:absolute;top:0;left:0;z-index:4;
-  font-size:11px;font-weight:900;color:#fff;
-  padding:3px 9px;border-bottom-right-radius:10px;
-  background:var(--rc);
-  line-height:1.4;
-}
-.card-foot{
-  position:absolute;left:0;right:0;bottom:0;z-index:4;
-  padding:22px 9px 7px;
-  background:linear-gradient(0deg,rgba(255,255,255,.98) 15%,rgba(255,255,255,.88) 55%,transparent);
-  display:flex;flex-direction:column;gap:2px;
-}
-.card-name{
-  font-size:13px;font-weight:900;color:var(--ink);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.card-power{font-size:12px;font-weight:800;color:var(--pink-deep)}
-.flip-hint{
-  position:absolute;top:6px;right:6px;z-index:5;
-  width:24px;height:24px;border-radius:50%;
-  background:rgba(255,255,255,.88);border:1px solid var(--border);
-  color:var(--blue-deep);font-size:12px;font-weight:900;
-  display:flex;align-items:center;justify-content:center;
-}
-
-/* 卡背 */
 .card-face.back{
-  transform:rotateY(180deg);
-  background:linear-gradient(160deg,#ffffff,#f4f9ff 60%,#fff0f8);
-  border-color:var(--rc);
-  padding:12px;display:flex;flex-direction:column;gap:6px;
+  transform:rotateY(180deg) translateZ(1px);background:linear-gradient(160deg,#ffffff,#f4f9ff 60%,#fff0f8);
+  border-color:var(--rc);padding:clamp(7px,4.6cqw,13px);display:flex;flex-direction:column;gap:clamp(3px,1.6cqw,6px);
+  overflow-y:auto;overflow-x:hidden;justify-content:flex-start;align-items:stretch;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--rc) transparent;user-select:text;
 }
-.back-rar{
-  align-self:flex-end;font-size:10px;font-weight:900;color:#fff;
-  background:var(--rc);padding:2px 7px;border-radius:5px;
-}
-.back-name{font-size:15px;font-weight:900;color:var(--ink)}
-.back-work{font-size:12px;font-weight:800;color:var(--pink-deep)}
-.back-line{height:2px;width:100%;background:var(--rc-soft);border-radius:2px}
-.back-desc{
-  font-size:11px;line-height:1.55;color:var(--muted);flex:1;overflow:hidden;
-  display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;
-}
-.back-power{
-  font-size:13px;font-weight:900;color:var(--blue-deep);
-  border-top:1px solid var(--border);padding-top:6px;
-}
+.back-rar{align-self:flex-end;font-size:clamp(8px,3.4cqw,11px);font-weight:900;color:#fff;background:var(--rc);padding:1.5px 6px;border-radius:5px}
+.back-name{font-size:clamp(12px,6cqw,16px);font-weight:900;color:var(--ink);line-height:1.25;word-break:break-word}
+.back-work{font-size:clamp(10px,4.4cqw,12.5px);font-weight:800;color:var(--pink-deep);line-height:1.35;word-break:break-word}
+.back-line{height:2px;width:100%;background:var(--rc-soft);border-radius:2px;margin:1px 0}
+.back-desc{font-size:clamp(10px,4.2cqw,12px);line-height:1.55;color:var(--muted);word-break:break-word;white-space:normal}
+.back-power{font-size:clamp(11px,4.6cqw,14px);font-weight:900;color:var(--blue-deep);border-top:1px solid var(--border);padding-top:5px;margin-top:2px;background:rgba(255,255,255,.75);position:sticky;bottom:-6px}
+.back-scroll-hint{position:sticky;bottom:-6px;align-self:flex-end;margin:0 -4px -4px;padding:2px 6px;font-size:9px;font-weight:800;color:var(--blue-deep);background:linear-gradient(0deg,rgba(255,255,255,.98),rgba(255,255,255,.85) 70%,transparent);border-radius:6px;pointer-events:none}
 
-/* 稀有度特效 */
-.card.r-SSR .card-face.front,
-.card.r-UR .card-face.front{position:absolute}
-.card.r-SSR .card-face.front::after,
-.card.r-UR .card-face.front::after{
-  content:'';position:absolute;top:-60%;left:-70%;width:45%;height:220%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);
-  transform:rotate(20deg) translateX(-260%);
-  animation:shine 2.8s ease-in-out infinite;pointer-events:none;z-index:3;
-}
-@keyframes shine{
-  0%{transform:rotate(20deg) translateX(-280%)}
-  55%,100%{transform:rotate(20deg) translateX(460%)}
-}
-.card.r-UR{animation:urGlow 2.6s ease-in-out infinite}
-@keyframes urGlow{
-  0%,100%{box-shadow:0 0 0 2px #ff6eb8,0 0 18px rgba(255,110,184,.55)}
-  50%{box-shadow:0 0 0 2px #3b9eff,0 0 24px rgba(59,158,255,.65)}
-}
-
-/* 抽卡全屏特效 */
 .fx{position:fixed;inset:0;z-index:999;pointer-events:none;display:none;overflow:hidden}
 .fx.show{display:block}
-.fx-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash var(--dur) ease-out forwards}
-@keyframes flash{0%,55%{opacity:0}68%{opacity:.85}100%{opacity:0}}
-.fx-orb{
-  position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;
-  border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--c1) 38%,transparent 72%);
-  animation:orbGrow var(--dur) cubic-bezier(.15,.9,.25,1) forwards;
-}
-@keyframes orbGrow{
-  0%{transform:scale(.1);opacity:0}
-  20%{opacity:1}
-  60%{transform:scale(10);opacity:1}
-  100%{transform:scale(28);opacity:0}
-}
-.fx-ring{
-  position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;
-  border-radius:50%;border:3px solid var(--c1);
-  box-shadow:0 0 20px var(--c1),inset 0 0 20px var(--c1);
-  animation:ringOut calc(var(--dur)*.85) ease-out forwards;
-}
-@keyframes ringOut{
-  0%{transform:scale(.15);opacity:0}
-  15%{opacity:1}
-  100%{transform:scale(9);opacity:0}
-}
-.fx-rays{
-  position:absolute;left:50%;top:50%;width:180vmax;height:180vmax;
-  margin:-90vmax 0 0 -90vmax;opacity:0;
-  background:repeating-conic-gradient(from 0deg,var(--c1) 0deg 3deg,transparent 3deg 12deg);
-  -webkit-mask-image:radial-gradient(circle,#000 0%,#000 6%,transparent 50%);
-  mask-image:radial-gradient(circle,#000 0%,#000 6%,transparent 50%);
-  animation:rays var(--dur) ease-out forwards;
-}
-@keyframes rays{
-  0%{opacity:0;transform:rotate(0deg) scale(.3)}
-  35%{opacity:.6}
-  100%{opacity:0;transform:rotate(120deg) scale(1.3)}
-}
-.fx-particles{position:absolute;inset:0}
-.fx-particles i{
-  position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;
-  border-radius:50%;background:#fff;box-shadow:0 0 10px 2px var(--c1);
-  animation:pOut var(--t) ease-out forwards;
-}
-@keyframes pOut{
-  0%{transform:translate(0,0) scale(1);opacity:1}
-  100%{transform:translate(var(--x),var(--y)) scale(0);opacity:0}
-}
-
-/* 结果弹层：固定列宽，全部统一 */
-.overlay{
-  position:fixed;inset:0;z-index:500;
-  background:rgba(255,255,255,.94);
-  backdrop-filter:blur(10px);
-  display:flex;flex-direction:column;justify-content:center;align-items:center;
-  padding:20px 14px;overflow-y:auto;
-  opacity:0;pointer-events:none;transition:.25s;
-}
+.overlay{position:fixed;inset:0;z-index:500;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px 14px;overflow-y:auto;opacity:0;pointer-events:none;transition:.25s}
 .overlay.show{opacity:1;pointer-events:auto}
-.overlay-box{
-  width:100%;max-width:760px;
-  display:flex;flex-direction:column;align-items:center;gap:16px;
-  margin:auto;
-}
+.overlay-box{width:100%;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:16px;margin:auto}
 .result-head{font-size:15px;font-weight:800;color:var(--ink);text-align:center}
 .result-head b{color:var(--pink-deep)}
-.result-head span{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:4px}
-.result-grid{
-  display:grid;
-  gap:10px;
-  width:100%;
-  align-items:start;
-}
-.result-grid.single{
-  grid-template-columns:minmax(0,190px);
-  justify-content:center;
-}
-.result-grid.multi{
-  grid-template-columns:repeat(5,minmax(0,1fr));
-}
-.result-grid.multi .card,
-.result-grid.single .card{
-  width:100%;
-  aspect-ratio:3 / 4;
-}
-@keyframes cardIn{
-  0%{opacity:0;transform:translateY(24px) scale(.82)}
-  100%{opacity:1;transform:translateY(0) scale(1)}
-}
-.btn-main{
-  border:none;border-radius:999px;padding:12px 46px;cursor:pointer;
-  font-family:inherit;font-size:15px;font-weight:900;color:#fff;
-  background:linear-gradient(135deg,var(--blue),var(--pink));
-  box-shadow:0 10px 24px rgba(255,110,184,.35);
-  flex-shrink:0;
-}
-.btn-main:active{transform:scale(.96)}
+.result-grid{display:grid;gap:10px;width:100%;align-items:start}
+.result-grid.single{grid-template-columns:minmax(0,190px);justify-content:center}
+.result-grid.multi{grid-template-columns:repeat(5,minmax(0,1fr))}
+@keyframes cardIn{0%{opacity:0;transform:translateY(24px) scale(.82)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.btn-main{border:none;border-radius:999px;padding:12px 46px;cursor:pointer;font-family:inherit;font-size:15px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--blue),var(--pink));box-shadow:0 10px 24px rgba(255,110,184,.35)}
 
-/* 好友、排行、交易 */
 .friend-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .friend-head-title{font-size:16px;font-weight:900}
-.btn-small{
-  border:none;border-radius:999px;padding:8px 14px;cursor:pointer;
-  font-family:inherit;font-size:12px;font-weight:800;color:#fff;
-  background:linear-gradient(135deg,var(--blue),var(--pink));
-}
+.btn-small{border:none;border-radius:999px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--blue),var(--pink))}
 .friend-list,.rank-list{display:flex;flex-direction:column;gap:10px}
-.friend-row,.rank-row{
-  display:flex;align-items:center;gap:10px;
-  padding:12px 14px;border-radius:14px;
-  background:#fff;border:1px solid var(--border);
-  box-shadow:0 4px 12px rgba(59,158,255,.06);
-}
-.friend-avatar,.rank-avatar{
-  width:40px;height:40px;border-radius:50%;flex:0 0 40px;
-  display:flex;align-items:center;justify-content:center;font-size:18px;
-  background:linear-gradient(135deg,var(--blue-soft),var(--pink-soft));
-  border:1px solid var(--border);
-}
+.friend-row,.rank-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--border);box-shadow:0 4px 12px rgba(59,158,255,.06)}
+.friend-avatar,.rank-avatar{width:40px;height:40px;border-radius:50%;flex:0 0 40px;display:flex;align-items:center;justify-content:center;font-size:18px;background:linear-gradient(135deg,var(--blue-soft),var(--pink-soft));border:1px solid var(--border)}
 .friend-info{flex:1;min-width:0}
 .friend-name{font-size:14px;font-weight:900}
 .friend-sub{font-size:11px;color:var(--muted);margin-top:2px}
-.friend-btn{
-  border:none;border-radius:999px;padding:7px 14px;cursor:pointer;
-  font-family:inherit;font-size:12px;font-weight:800;color:#fff;
-  background:linear-gradient(135deg,var(--pink),var(--pink-deep));
-}
+.friend-btn{border:none;border-radius:999px;padding:7px 14px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--pink),var(--pink-deep))}
 .friend-btn:disabled{opacity:.4;cursor:not-allowed}
 .rank-no{width:32px;text-align:center;font-weight:900;color:var(--muted)}
 .rank-row.top1{border-color:#ffb020;background:linear-gradient(90deg,#fff8e6,#fff)}
 .rank-row.top2{border-color:#9fc4ff;background:linear-gradient(90deg,#f0f7ff,#fff)}
 .rank-row.top3{border-color:#ffb3d9;background:linear-gradient(90deg,#fff0f8,#fff)}
-.rank-row.me{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink),0 8px 20px rgba(255,110,184,.18)}
+.rank-row.me{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
 .rank-name{flex:1;font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank-power{font-weight:900;color:var(--pink-deep);font-size:14px}
 
-.trade-overlay{
-  position:fixed;inset:0;z-index:600;display:none;
-  background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
-}
+.trade-overlay{position:fixed;inset:0;z-index:600;display:none;background:rgba(255,255,255,.96);backdrop-filter:blur(10px)}
 .trade-overlay.show{display:block}
 .trade-panel{max-width:820px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:16px}
-.trade-head{
-  display:flex;justify-content:space-between;align-items:center;
-  padding-bottom:12px;border-bottom:1px solid var(--border);font-weight:900;font-size:16px;
-}
+.trade-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);font-weight:900;font-size:16px}
 .trade-close{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:15px}
 .trade-body{flex:1;overflow-y:auto;padding:14px 0}
-.trade-label{font-size:13px;font-weight:900;margin:10px 0 8px;color:var(--ink)}
-.trade-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;align-items:start}
-.trade-card{
-  position:relative;
-  width:100%;
-  aspect-ratio:3 / 4;
-  border-radius:10px;overflow:hidden;
-  border:2px solid var(--rc);background:#fff;cursor:pointer;
-  min-height:0;
-}
-.trade-card.r-R{--rc:#7c9cbf}
-.trade-card.r-SR{--rc:#5c8dff}
-.trade-card.r-SSR{--rc:#ff6eb8}
-.trade-card.r-UR{--rc:#ff4fa8}
+.trade-label{font-size:13px;font-weight:900;margin:10px 0 8px}
+.trade-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.trade-card{position:relative;width:100%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid var(--rc);background:#fff;cursor:pointer}
+.trade-card.r-R{--rc:#7c9cbf}.trade-card.r-SR{--rc:#5c8dff}.trade-card.r-SSR{--rc:#ff6eb8}.trade-card.r-UR{--rc:#ff4fa8}
 .trade-card.selected{outline:3px solid var(--blue);outline-offset:1px}
-.trade-card img{
-  position:absolute;inset:0;width:100%;height:100%;
-  object-fit:cover;object-position:center 22%;display:block;
-}
-.tc-badge{
-  position:absolute;top:0;left:0;z-index:3;font-size:9px;font-weight:900;color:#fff;
-  background:var(--rc);padding:1px 5px;border-bottom-right-radius:6px;
-}
-.tc-name{
-  position:absolute;left:0;right:0;bottom:0;z-index:3;padding:4px;
-  font-size:9px;font-weight:800;color:#fff;text-align:center;
-  background:linear-gradient(0deg,rgba(0,0,0,.72),transparent);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
+.trade-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.tc-badge{position:absolute;top:0;left:0;z-index:3;font-size:9px;font-weight:900;color:#fff;background:var(--rc);padding:1px 5px;border-bottom-right-radius:6px}
+.tc-name{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:4px;font-size:9px;font-weight:800;color:#fff;text-align:center;background:linear-gradient(0deg,rgba(0,0,0,.72),transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trade-footer{border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:10px}
-.trade-preview{font-size:13px;text-align:center;color:var(--muted);min-height:36px}
-.trade-preview b{color:var(--pink-deep)}
-.trade-confirm{
-  border:none;border-radius:999px;padding:13px;font-family:inherit;
-  font-size:15px;font-weight:900;color:#fff;cursor:pointer;
-  background:linear-gradient(135deg,var(--blue),var(--pink));
-}
+.trade-preview{font-size:13px;text-align:center;color:var(--muted)}
+.trade-confirm{border:none;border-radius:999px;padding:13px;font-family:inherit;font-size:15px;font-weight:900;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--pink))}
 .trade-confirm:disabled{opacity:.35;cursor:not-allowed}
 
-.toast{
-  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);
-  background:var(--ink);color:#fff;padding:12px 22px;border-radius:12px;
-  font-size:13px;font-weight:700;z-index:2000;opacity:0;pointer-events:none;
-  transition:.22s;max-width:82vw;text-align:center;
-}
+/* 邮箱登录层 */
+.auth-overlay{position:fixed;inset:0;z-index:1200;background:radial-gradient(700px 500px at 15% 10%, rgba(59,158,255,.22), transparent 60%),radial-gradient(700px 500px at 85% 90%, rgba(255,110,184,.2), transparent 60%),linear-gradient(180deg,#f4f9ff,#fff5fb);display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-overlay.hidden{display:none}
+.auth-card{width:100%;max-width:400px;background:rgba(255,255,255,.97);border:1px solid var(--border);border-radius:24px;box-shadow:0 24px 60px rgba(59,158,255,.16);padding:28px 24px;display:flex;flex-direction:column;gap:14px}
+.auth-title{font-size:22px;font-weight:900;text-align:center;background:linear-gradient(90deg,var(--blue),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.auth-sub{font-size:12px;color:var(--muted);text-align:center;margin-top:-8px}
+.auth-field{display:flex;flex-direction:column;gap:6px}
+.auth-label{font-size:12px;font-weight:800}
+.auth-input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:#f8fbff;font-family:inherit;font-size:14px;color:var(--ink);outline:none}
+.auth-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,158,255,.12)}
+.auth-hint{min-height:20px;font-size:12px;color:var(--muted);line-height:1.5;font-weight:600}
+.auth-hint.ok{color:#16a34a} .auth-hint.err{color:#dc2626}
+.auth-submit{border:none;border-radius:999px;padding:13px;cursor:pointer;font-family:inherit;font-size:15px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--blue),var(--pink));box-shadow:0 10px 24px rgba(255,110,184,.32);transition:.15s}
+.auth-submit:disabled{opacity:.55;cursor:not-allowed}
+.auth-switch{font-size:12px;color:var(--muted);text-align:center}
+.auth-switch b{color:var(--blue-deep);cursor:pointer}
+
+.nick-overlay{position:fixed;inset:0;z-index:1300;background:rgba(15,23,42,.45);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+.nick-overlay.show{display:flex}
+.nick-card{width:100%;max-width:380px;background:#fff;border-radius:22px;border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,.25);padding:24px;display:flex;flex-direction:column;gap:12px}
+.nick-title{font-size:18px;font-weight:900;text-align:center}
+.nick-desc{font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
+.nick-error{font-size:12px;color:#dc2626;font-weight:800;min-height:18px;text-align:center}
+
+.sandbox-banner{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.6;margin-bottom:12px;display:none}
+.sandbox-banner.show{display:block}
+
+.toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);background:var(--ink);color:#fff;padding:12px 22px;border-radius:12px;font-size:13px;font-weight:700;z-index:2000;opacity:0;pointer-events:none;transition:.22s;max-width:82vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
 @media (max-width:640px){
   .card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .result-grid.multi{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .banner{padding:16px}
-  .banner h1{font-size:19px}
+  .banner{padding:16px} .banner h1{font-size:19px}
   .b-pill{width:42px;height:56px}
   .tabbar{top:56px;padding:8px}
   .brand{font-size:15px}
@@ -497,12 +197,47 @@ body{
 </head>
 <body>
 
+<!-- 邮箱登录/注册 -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-title">星海召唤</div>
+    <div class="auth-sub" id="authSub">邮箱注册 / 登录</div>
+
+    <div class="auth-field">
+      <div class="auth-label">邮箱</div>
+      <input class="auth-input" id="emailInput" type="email" placeholder="请输入邮箱，如 player@example.com" autocomplete="email">
+    </div>
+
+    <div class="auth-field">
+      <div class="auth-label">密码</div>
+      <input class="auth-input" id="passwordInput" type="password" placeholder="请输入密码（至少 6 位）" autocomplete="current-password">
+    </div>
+
+    <div class="auth-hint" id="authHint">新邮箱会自动注册，老邮箱直接登录</div>
+
+    <button class="auth-submit" id="authSubmitBtn" type="button">登录 / 注册</button>
+  </div>
+</div>
+
+<!-- 首次昵称 -->
+<div class="nick-overlay" id="nickOverlay">
+  <div class="nick-card">
+    <div class="nick-title">设置你的昵称</div>
+    <div class="nick-desc" id="nickEmailDesc">首次登录需要设置唯一昵称（2~12 个字符）</div>
+    <input class="auth-input" id="nickInput" maxlength="12" placeholder="请输入昵称">
+    <div class="nick-error" id="nickError"></div>
+    <button class="auth-submit" id="nickConfirmBtn" type="button">确认昵称</button>
+  </div>
+</div>
+
 <div id="app">
   <header class="topbar">
     <div class="brand">星海召唤 · EVA测试池</div>
     <div class="hud-group">
       <div class="hud power">⚔ <span id="hudPower">0</span></div>
       <div class="hud dia">💎 <span id="hudDiamond">10000</span></div>
+      <div class="user-chip" id="userChip"><span class="nick" id="hudNick">未登录</span></div>
+      <button class="logout-btn" id="logoutBtn" type="button">退出</button>
     </div>
   </header>
 
@@ -514,11 +249,15 @@ body{
   </nav>
 
   <main class="content">
+    <div class="sandbox-banner" id="sandboxBanner">
+      ⚠️ 当前预览环境禁用了 localStorage，账号数据仅保存在内存中，刷新会重置。把本页保存为 HTML 在浏览器打开，或部署成正式网址后即可持久化。
+    </div>
+
     <section id="panel-gacha" class="panel active">
       <div class="banner">
         <div>
           <h1>星海召唤</h1>
-          <p>JSDMirror CDN · 国内加速直连</p>
+          <p>邮箱账号 · 按账号保存抽卡数据</p>
         </div>
         <div class="banner-preview">
           <div class="b-pill" id="bannerPill1"></div>
@@ -537,18 +276,15 @@ body{
           <span class="pb-cost">💎 900 · 必出SR+</span>
         </button>
       </div>
-      <div class="hint">点击任意卡牌可翻面查看背面介绍</div>
+      <div class="hint">点击任意卡牌可翻面查看背面介绍，卡背支持上下滑动</div>
 
       <div class="rate-note">
-        <b>当前卡池：</b>UR（GIF 动图）2% · SSR 10% · SR 30% · R 58%<br>
-        <b>图源镜像：</b><code>https://cdn.jsdmirror.com/gh/imbbear/card-images@main/</code><br>
-        <b>统一裁切：</b>所有图片按 3:4 卡片比例居中裁切，长图/方图都不会再拉伸变形。
+        <b>当前账号：</b><span id="rateUser">未登录</span><br>
+        <b>存储状态：</b><span id="storageMode">检测中...</span>
       </div>
     </section>
 
-    <section id="panel-dex" class="panel">
-      <div id="dexRoot"></div>
-    </section>
+    <section id="panel-dex" class="panel"><div id="dexRoot"></div></section>
 
     <section id="panel-friend" class="panel">
       <div class="friend-head">
@@ -573,7 +309,7 @@ body{
   <div class="overlay-box">
     <div class="result-head">
       本次获得 <b id="resultCount">0</b> 张卡牌
-      <span>点击卡牌可翻面查看角色详情</span>
+      <span>点击卡牌可翻面，背面可上下滑动查看详情</span>
     </div>
     <div class="result-grid multi" id="resultGrid"></div>
     <button class="btn-main" id="resultClose">确 认</button>
@@ -601,157 +337,108 @@ body{
 
 <script>
 /* =========================================================
-   1. JSDMirror CDN 配置
+   1. 安全存储（避免沙盒 iframe 直接 localStorage 报错）
    ========================================================= */
-const GH_USER = 'imbbear';
-const GH_REPO = 'card-images';
-const GH_BRANCH = 'main';
-
-// 主图源：JSDMirror（完全兼容 jsDelivr 路径格式）
-const CDN_BASE = `https://cdn.jsdmirror.com/gh/${GH_USER}/${GH_REPO}@${GH_BRANCH}/`;
-
-function cdnUrl(path){
-  return CDN_BASE + path.split('/').map(encodeURIComponent).join('/');
+const memoryStore = {};
+let storageAvailable = false;
+try{
+  const k = '__gacha_email_test__';
+  window.localStorage.setItem(k, '1');
+  window.localStorage.removeItem(k);
+  storageAvailable = true;
+}catch(e){
+  storageAvailable = false;
 }
+const safeStorage = {
+  getItem(k){
+    if (storageAvailable){ try{ return window.localStorage.getItem(k); }catch(e){} }
+    return Object.prototype.hasOwnProperty.call(memoryStore, k) ? memoryStore[k] : null;
+  },
+  setItem(k, v){
+    if (storageAvailable){ try{ window.localStorage.setItem(k, v); return; }catch(e){} }
+    memoryStore[k] = String(v);
+  },
+  removeItem(k){
+    if (storageAvailable){ try{ window.localStorage.removeItem(k); }catch(e){} }
+    delete memoryStore[k];
+  }
+};
+if (!storageAvailable) document.getElementById('sandboxBanner').classList.add('show');
 
 /* =========================================================
-   2. 稀有度与卡池数据（严格对应英文路径）
+   2. 图源与卡池数据
    ========================================================= */
+const CDN_BASE = 'https://cdn.jsdmirror.com/gh/imbbear/card-images@main/';
+function cdnUrl(p){ return CDN_BASE + p.split('/').map(encodeURIComponent).join('/'); }
+
 const RARITY_ORDER = ['R','SR','SSR','UR'];
 const RARITY_WEIGHT = { R:58, SR:30, SSR:10, UR:2 };
 const RARITY_VALUE  = { R:100, SR:1000, SSR:3000, UR:8000 };
 const RARITY_COLOR  = { R:'#7c9cbf', SR:'#5c8dff', SSR:'#ff6eb8', UR:'#ff4fa8' };
 
 const CHARS = [
-  /* ========== UR（GIF 动图） ========== */
-  {
-    id:'ur_asuka', name:'明日香 · 觉醒', work:'新世纪福音战士 EVA', cv:'宫村优子',
-    rarity:'UR', base:3000,
-    imgs:[
-      cdnUrl('gacha-assets/UR/MingRiXiang.gif'),
-      cdnUrl('gacha-assets/SSR/mingrixiang.png')
-    ],
-    desc:'惣流/式波·明日香·兰格雷，EVA二号机驾驶员。傲娇而坚韧，在终局之战中展现惊人的意志与战斗本能。'
-  },
-  {
-    id:'ur_rei', name:'绫波丽 · 灵魂', work:'新世纪福音战士 EVA', cv:'林原惠美',
-    rarity:'UR', base:2850,
-    imgs:[
-      cdnUrl('gacha-assets/UR/LingBoLi.gif'),
-      cdnUrl('gacha-assets/SSR/lingboli.jpeg')
-    ],
-    desc:'第一适格者，零号机驾驶员。沉默寡言却拥有澄澈灵魂，在觉醒中寻找“自我”的意义。'
-  },
-  {
-    id:'ur_misato', name:'葛城美里 · 终局', work:'新世纪福音战士 EVA', cv:'三石琴乃',
-    rarity:'UR', base:2700,
-    imgs:[
-      cdnUrl('gacha-assets/UR/GeChengMeiLi.gif'),
-      cdnUrl('gacha-assets/SSR/GeChengMeiLi.jpg')
-    ],
-    desc:'NERV作战部长，真嗣与明日香的监护人。豪爽干练，在关键时刻做出无悔的决断。'
-  },
-
-  /* ========== SSR ========== */
-  {
-    id:'ssr_asuka', name:'明日香 · 制服', work:'新世纪福音战士 EVA', cv:'宫村优子',
-    rarity:'SSR', base:900,
-    imgs:[ cdnUrl('gacha-assets/SSR/mingrixiang.png') ],
-    desc:'身穿校服的明日香，高傲自信，永远是人群中最耀眼的存在。'
-  },
-  {
-    id:'ssr_rei', name:'绫波丽 · 校园', work:'新世纪福音战士 EVA', cv:'林原惠美',
-    rarity:'SSR', base:880,
-    imgs:[ cdnUrl('gacha-assets/SSR/lingboli.jpeg') ],
-    desc:'静静伫立在校园中的蓝发少女，带着远离尘世的清冷气质。'
-  },
-  {
-    id:'ssr_misato', name:'葛城美里 · 作战', work:'新世纪福音战士 EVA', cv:'三石琴乃',
-    rarity:'SSR', base:860,
-    imgs:[ cdnUrl('gacha-assets/SSR/GeChengMeiLi.jpg') ],
-    desc:'指挥室中的美里沉着冷静，是EVA驾驶员们最可靠的后盾。'
-  },
-  {
-    id:'ssr_youma', name:'Youma（测试立绘）', work:'原创测试素材', cv:'—',
-    rarity:'SSR', base:840,
-    imgs:[ cdnUrl('gacha-assets/SSR/youma.png') ],
-    desc:'来自仓库 youma.png 的 SSR 测试卡牌，可用于验证 SSR 闪卡光效与交换功能。'
-  },
-
-  /* ========== SR ========== */
-  {
-    id:'sr_shinji', name:'碇真嗣', work:'新世纪福音战士 EVA', cv:'绪方惠美',
-    rarity:'SR', base:260,
-    imgs:[ cdnUrl('gacha-assets/SR/dingzhensi.png') ],
-    desc:'初号机驾驶员，内向敏感的少年，在战斗与逃避之间不断挣扎成长。'
-  },
-  {
-    id:'sr_maya', name:'伊吹摩耶', work:'新世纪福音战士 EVA', cv:'长泽美树',
-    rarity:'SR', base:240,
-    imgs:[ cdnUrl('gacha-assets/SR/yichuimoye.jpg') ],
-    desc:'NERV技术开发部成员，赤木律子的得力助手，负责MAGI系统维护。'
-  },
-  {
-    id:'sr_hikari', name:'洞木光', work:'新世纪福音战士 EVA', cv:'岩男润子',
-    rarity:'SR', base:235,
-    imgs:[ cdnUrl('gacha-assets/SR/dongmuguang.jpg') ],
-    desc:'真嗣与明日香的同学，认真负责的班长，默默关心着身边的伙伴。'
-  },
-  {
-    id:'sr_xiya', name:'夏弥', work:'龙族', cv:'—',
-    rarity:'SR', base:280,
-    imgs:[ cdnUrl('gacha-assets/SR/xiami.png') ],
-    desc:'《龙族》中的夏弥。来自仓库 xiami.png。'
-  },
-
-  /* ========== R ========== */
-  {
-    id:'r_gendo', name:'碇源堂', work:'新世纪福音战士 EVA', cv:'立木文彦',
-    rarity:'R', base:60,
-    imgs:[ cdnUrl('gacha-assets/R/dingyuantang.jpg') ],
-    desc:'NERV总司令，真嗣的父亲。冷酷深沉，为了自己的计划不择手段。'
-  },
-  {
-    id:'r_dog', name:'警犬封面', work:'测试素材', cv:'—',
-    rarity:'R', base:50,
-    imgs:[ cdnUrl('gacha-assets/R/dog.png') ],
-    desc:'来自仓库 R/dog.png 的测试素材卡。'
-  }
+  { id:'ur_asuka', name:'明日香 · 觉醒', work:'新世纪福音战士 EVA', cv:'宫村优子', rarity:'UR', base:3000,
+    imgs:[cdnUrl('gacha-assets/UR/MingRiXiang.gif'),cdnUrl('gacha-assets/SSR/mingrixiang.png')],
+    desc:'惣流/式波·明日香·兰格雷，EVA二号机驾驶员。傲娇而坚韧，在终局之战中展现惊人的意志与战斗本能。' },
+  { id:'ur_rei', name:'绫波丽 · 灵魂', work:'新世纪福音战士 EVA', cv:'林原惠美', rarity:'UR', base:2850,
+    imgs:[cdnUrl('gacha-assets/UR/LingBoLi.gif'),cdnUrl('gacha-assets/SSR/lingboli.jpeg')],
+    desc:'第一适格者，零号机驾驶员。沉默寡言却拥有澄澈灵魂，在觉醒中寻找“自我”的意义。她与真嗣的相遇，逐渐唤醒了原本如同人偶般的情感。' },
+  { id:'ur_misato', name:'葛城美里 · 终局', work:'新世纪福音战士 EVA', cv:'三石琴乃', rarity:'UR', base:2700,
+    imgs:[cdnUrl('gacha-assets/UR/GeChengMeiLi.gif'),cdnUrl('gacha-assets/SSR/GeChengMeiLi.jpg')],
+    desc:'NERV作战部长，真嗣与明日香的监护人。豪爽干练，在关键时刻做出无悔的决断。' },
+  { id:'ssr_asuka', name:'明日香 · 制服', work:'新世纪福音战士 EVA', cv:'宫村优子', rarity:'SSR', base:900,
+    imgs:[cdnUrl('gacha-assets/SSR/mingrixiang.png')],
+    desc:'身穿校服的明日香，高傲自信，永远是人群中最耀眼的存在。' },
+  { id:'ssr_rei', name:'绫波丽 · 校园', work:'新世纪福音战士 EVA', cv:'林原惠美', rarity:'SSR', base:880,
+    imgs:[cdnUrl('gacha-assets/SSR/lingboli.jpeg')],
+    desc:'静静伫立在校园中的蓝发少女，带着远离尘世的清冷气质。' },
+  { id:'ssr_misato', name:'葛城美里 · 作战', work:'新世纪福音战士 EVA', cv:'三石琴乃', rarity:'SSR', base:860,
+    imgs:[cdnUrl('gacha-assets/SSR/GeChengMeiLi.jpg')],
+    desc:'指挥室中的美里沉着冷静，是EVA驾驶员们最可靠的后盾。' },
+  { id:'ssr_youma', name:'Youma（测试立绘）', work:'原创测试素材', cv:'—', rarity:'SSR', base:840,
+    imgs:[cdnUrl('gacha-assets/SSR/youma.png')],
+    desc:'来自仓库 youma.png 的 SSR 测试卡牌，可用于验证 SSR 闪卡光效与交换功能。卡背文字支持滑动查看全部内容。' },
+  { id:'sr_shinji', name:'碇真嗣', work:'新世纪福音战士 EVA', cv:'绪方惠美', rarity:'SR', base:260,
+    imgs:[cdnUrl('gacha-assets/SR/dingzhensi.png')],
+    desc:'初号机驾驶员，内向敏感的少年，在战斗与逃避之间不断挣扎成长。' },
+  { id:'sr_maya', name:'伊吹摩耶', work:'新世纪福音战士 EVA', cv:'长泽美树', rarity:'SR', base:240,
+    imgs:[cdnUrl('gacha-assets/SR/yichuimoye.jpg')],
+    desc:'NERV技术开发部成员，赤木律子的得力助手，负责MAGI系统维护。' },
+  { id:'sr_hikari', name:'洞木光', work:'新世纪福音战士 EVA', cv:'岩男润子', rarity:'SR', base:235,
+    imgs:[cdnUrl('gacha-assets/SR/dongmuguang.jpg')],
+    desc:'真嗣与明日香的同学，认真负责的班长，默默关心着身边的伙伴。' },
+  { id:'sr_xiya', name:'夏弥', work:'龙族', cv:'—', rarity:'SR', base:280,
+    imgs:[cdnUrl('gacha-assets/SR/xiami.png')],
+    desc:'《龙族》中的夏弥。来自仓库 xiami.png。' },
+  { id:'r_gendo', name:'碇源堂', work:'新世纪福音战士 EVA', cv:'立木文彦', rarity:'R', base:60,
+    imgs:[cdnUrl('gacha-assets/R/dingyuantang.jpg')],
+    desc:'NERV总司令，真嗣的父亲。冷酷深沉，为了自己的计划不择手段。' },
+  { id:'r_dog', name:'警犬封面', work:'测试素材', cv:'—', rarity:'R', base:50,
+    imgs:[cdnUrl('gacha-assets/R/dog.png')],
+    desc:'来自仓库 R/dog.png 的测试素材卡。' }
 ];
 
-/* =========================================================
-   3. 矢量兜底图
-   ========================================================= */
 let svgSeq = 0;
 function fallbackSVG(name, color){
   const id = 'g' + (svgSeq++);
   return `<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="${color}"/>
-        <stop offset="1" stop-color="#ff6eb8"/>
-      </linearGradient>
-    </defs>
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="#ff6eb8"/>
+    </linearGradient></defs>
     <rect width="200" height="240" fill="#f4f9ff"/>
     <circle cx="100" cy="95" r="44" fill="url(#${id})" opacity=".85"/>
     <path d="M40 230 Q100 165 160 230 Z" fill="url(#${id})" opacity=".75"/>
     <text x="100" y="118" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff">${(name||'卡牌').slice(0,4)}</text>
   </svg>`;
 }
-
-/* =========================================================
-   4. 图片加载（带多后缀自动降级）
-   ========================================================= */
 function attachImageFallback(imgEl, char){
   const list = (char.imgs && char.imgs.length) ? char.imgs : [];
   let idx = 0;
-
   imgEl.referrerPolicy = 'no-referrer';
   imgEl.onerror = function(){
     idx++;
-    if (idx < list.length){
-      imgEl.src = list[idx];
-    } else {
+    if (idx < list.length){ imgEl.src = list[idx]; }
+    else {
       imgEl.onerror = null;
       const wrap = document.createElement('div');
       wrap.className = 'card-placeholder';
@@ -759,33 +446,163 @@ function attachImageFallback(imgEl, char){
       if (imgEl.parentElement) imgEl.replaceWith(wrap);
     }
   };
-
-  if (list[0]){
-    imgEl.src = list[0];
-  } else {
-    const wrap = document.createElement('div');
-    wrap.className = 'card-placeholder';
-    wrap.innerHTML = fallbackSVG(char.name || '卡牌', RARITY_COLOR[char.rarity] || '#3b9eff');
-    if (imgEl.parentElement) imgEl.replaceWith(wrap);
-  }
+  if (list[0]) imgEl.src = list[0];
 }
 
 /* =========================================================
-   5. 状态与存档
+   3. 邮箱账号系统
    ========================================================= */
-const SAVE_KEY = 'gacha_jsdmirror_v1';
-const FRIEND_KEY = 'gacha_jsdmirror_friends_v1';
-const INIT_DIA = 10000;
-const MAX_DIA = 99999;
-const COST_1 = 100, COST_10 = 900;
+const USERS_KEY = 'gacha_email_users_db_v1';
+const SESSION_KEY = 'gacha_email_session_v1';
+const RESERVED_NICKS = ['星尘旅人','樱落无声','纸飞机','橘子汽水','管理员','系统','星海召唤'];
 
+let usersDB = {};
+let currentEmail = null;
+let pendingNickEmail = null;
+
+function loadUsersDB(){
+  try{
+    const raw = safeStorage.getItem(USERS_KEY);
+    usersDB = raw ? (JSON.parse(raw) || {}) : {};
+  }catch(e){ usersDB = {}; }
+}
+function saveUsersDB(){
+  safeStorage.setItem(USERS_KEY, JSON.stringify(usersDB));
+}
+function isValidEmail(e){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+}
+function maskEmail(e){
+  if (!e || !e.includes('@')) return e;
+  const [name, domain] = e.split('@');
+  const head = name.slice(0, Math.min(2, name.length));
+  return head + '***@' + domain;
+}
+// 仅本地演示用简易哈希，正式项目必须由后端做 bcrypt/argon2
+function simpleHash(str){
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++){
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16);
+}
+function setAuthHint(msg, cls){
+  const el = document.getElementById('authHint');
+  el.textContent = msg;
+  el.className = 'auth-hint' + (cls ? ' ' + cls : '');
+}
+
+function createNewUser(email, pwdHash){
+  return {
+    email,
+    pwdHash,
+    nickname:'',
+    createdAt: Date.now(),
+    diamonds: 10000,
+    power: 0,
+    pulls: 0,
+    inventory: [],
+    friends: null
+  };
+}
+
+function handleAuthSubmit(){
+  const email = document.getElementById('emailInput').value.trim().toLowerCase();
+  const password = document.getElementById('passwordInput').value;
+
+  if (!isValidEmail(email)) return setAuthHint('请输入正确的邮箱格式', 'err');
+  if (!password || password.length < 6) return setAuthHint('密码至少需要 6 位', 'err');
+
+  const pwdHash = simpleHash(password);
+  const existing = usersDB[email];
+
+  if (existing){
+    if (existing.pwdHash !== pwdHash){
+      return setAuthHint('密码错误，请检查后重试', 'err');
+    }
+    currentEmail = email;
+    safeStorage.setItem(SESSION_KEY, email);
+    document.getElementById('authOverlay').classList.add('hidden');
+
+    if (!existing.nickname){
+      openNickModal('');
+    } else {
+      enterGame();
+      toast('欢迎回来，' + existing.nickname);
+    }
+  } else {
+    // 自动注册
+    usersDB[email] = createNewUser(email, pwdHash);
+    saveUsersDB();
+
+    currentEmail = email;
+    safeStorage.setItem(SESSION_KEY, email);
+    document.getElementById('authOverlay').classList.add('hidden');
+
+    openNickModal('');
+    setAuthHint('注册成功，请设置昵称', 'ok');
+  }
+}
+
+function openNickModal(prefill){
+  pendingNickEmail = currentEmail;
+  const overlay = document.getElementById('nickOverlay');
+  const input = document.getElementById('nickInput');
+  const err = document.getElementById('nickError');
+  const desc = document.getElementById('nickEmailDesc');
+  input.value = prefill || '';
+  err.textContent = '';
+  desc.textContent = `当前邮箱：${maskEmail(pendingNickEmail)} · 首次登录需设置唯一昵称（2~12 字符）`;
+  overlay.classList.add('show');
+  setTimeout(() => { try{ input.focus(); }catch(e){} }, 80);
+}
+
+function isNickTaken(nick, selfEmail){
+  const n = nick.trim().toLowerCase();
+  if (RESERVED_NICKS.some(x => x.toLowerCase() === n)) return true;
+  return Object.keys(usersDB).some(em => {
+    if (em === selfEmail) return false;
+    const u = usersDB[em];
+    return u && u.nickname && u.nickname.trim().toLowerCase() === n;
+  });
+}
+
+function confirmNickname(){
+  const nick = document.getElementById('nickInput').value.trim();
+  const err = document.getElementById('nickError');
+  if (!pendingNickEmail) return err.textContent = '账号状态失效，请退出后重新登录';
+  if (nick.length < 2 || nick.length > 12) return err.textContent = '昵称长度需为 2~12 个字符';
+  if (isNickTaken(nick, pendingNickEmail)) return err.textContent = '该昵称已被使用，请换一个';
+
+  const user = usersDB[pendingNickEmail];
+  if (!user) return err.textContent = '账号不存在';
+  user.nickname = nick;
+  saveUsersDB();
+
+  document.getElementById('nickOverlay').classList.remove('show');
+  enterGame();
+  toast('🎉 欢迎，' + nick);
+}
+
+function logout(){
+  safeStorage.removeItem(SESSION_KEY);
+  currentEmail = null;
+  pendingNickEmail = null;
+  document.getElementById('emailInput').value = '';
+  document.getElementById('passwordInput').value = '';
+  setAuthHint('新邮箱会自动注册，老邮箱直接登录');
+  document.getElementById('authOverlay').classList.remove('hidden');
+}
+
+/* =========================================================
+   4. 游戏状态：按账号读写
+   ========================================================= */
+const INIT_DIA = 10000, MAX_DIA = 99999, COST_1 = 100, COST_10 = 900;
 let state = { diamonds: INIT_DIA, power: 0, inventory: [], pulls: 0 };
 let FRIENDS = [];
 let tradeState = { friendId:null, theirUid:null, myUid:null };
-let lastRegen = Date.now();
-let busy = false;
-let LEADERBOARD = null;
-let uidSeq = 1;
+let lastRegen = Date.now(), busy = false, LEADERBOARD = null, uidSeq = 1;
 
 function genUid(){ return 'c' + Date.now().toString(36) + (uidSeq++).toString(36) + Math.random().toString(36).slice(2,6); }
 function fmt(n){ return Math.floor(n).toLocaleString('en-US'); }
@@ -793,186 +610,163 @@ function findChar(id){ return CHARS.find(c => c.id === id); }
 function countOwned(id){ return state.inventory.reduce((n,c)=>n+(c.id===id?1:0),0); }
 function recalcPower(){ state.power = state.inventory.reduce((s,c)=>s+(c.power||0),0); }
 
-function load(){
-  try{
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return;
-    const d = JSON.parse(raw);
-    state.diamonds = typeof d.diamonds === 'number' ? d.diamonds : INIT_DIA;
-    state.pulls = d.pulls || 0;
-    state.inventory = (Array.isArray(d.inventory) ? d.inventory : []).filter(c => c && findChar(c.id));
-    recalcPower();
-  }catch(e){}
+const FRIEND_SEED = [
+  { id:'f1', name:'星尘旅人', avatar:'🌙', online:true,  cards:['ur_asuka','ssr_rei','sr_shinji','r_gendo'] },
+  { id:'f2', name:'樱落无声', avatar:'🌸', online:true,  cards:['ur_rei','ssr_asuka','sr_maya','sr_xiya'] },
+  { id:'f3', name:'纸飞机',   avatar:'✈️', online:false, cards:['ur_misato','ssr_misato','ssr_youma','r_dog'] },
+  { id:'f4', name:'橘子汽水', avatar:'🍊', online:true,  cards:['ssr_asuka','sr_hikari','sr_shinji','r_gendo'] }
+];
+function buildInst(cid){
+  const ch = findChar(cid);
+  if (!ch) return null;
+  return { uid: genUid(), id: cid, power: Math.round(ch.base * (0.95 + Math.random()*0.1)) };
 }
-function save(){
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){}
+
+function loadUserGameData(email){
+  const user = usersDB[email];
+  if (!user) return;
+  state.diamonds = typeof user.diamonds === 'number' ? user.diamonds : INIT_DIA;
+  state.pulls = user.pulls || 0;
+  state.inventory = (Array.isArray(user.inventory) ? user.inventory : []).filter(c => c && findChar(c.id));
+  recalcPower();
+
+  if (Array.isArray(user.friends) && user.friends.length){
+    FRIENDS = user.friends.map(f => ({
+      ...f,
+      inventory: (Array.isArray(f.inventory) ? f.inventory : []).filter(c => c && findChar(c.id))
+    }));
+  } else {
+    FRIENDS = FRIEND_SEED.map(f => ({
+      id:f.id, name:f.name, avatar:f.avatar, online:f.online,
+      inventory: f.cards.map(buildInst).filter(Boolean)
+    }));
+    saveUserGameData();
+  }
+}
+
+function saveUserGameData(){
+  if (!currentEmail || !usersDB[currentEmail]) return;
+  const user = usersDB[currentEmail];
+  user.diamonds = state.diamonds;
+  user.power = state.power;
+  user.pulls = state.pulls;
+  user.inventory = state.inventory;
+  user.friends = FRIENDS;
+  saveUsersDB();
 }
 
 /* =========================================================
-   6. 抽卡逻辑
+   5. 抽卡与渲染
    ========================================================= */
 function rollRarity(){
-  const r = Math.random() * 100;
-  let acc = 0;
-  for (const k of RARITY_ORDER){
-    acc += RARITY_WEIGHT[k];
-    if (r < acc) return k;
-  }
+  const r = Math.random() * 100; let acc = 0;
+  for (const k of RARITY_ORDER){ acc += RARITY_WEIGHT[k]; if (r < acc) return k; }
   return 'R';
 }
 function makeCard(rarity){
   const rk = rarity || rollRarity();
   const pool = CHARS.filter(c => c.rarity === rk);
   const ch = pool[Math.floor(Math.random() * pool.length)] || CHARS[0];
-  const v = 0.92 + Math.random() * 0.16;
-  return { ...ch, power: Math.max(1, Math.round(ch.base * v)) };
+  return { ...ch, power: Math.max(1, Math.round(ch.base * (0.92 + Math.random() * 0.16))) };
 }
 function pullCards(n){
   const out = [];
   for (let i = 0; i < n; i++) out.push(makeCard());
   if (n >= 10){
-    const best = out.reduce((a,b) =>
-      RARITY_ORDER.indexOf(b.rarity) > RARITY_ORDER.indexOf(a.rarity) ? b : a);
-    if (RARITY_ORDER.indexOf(best.rarity) < RARITY_ORDER.indexOf('SR')){
-      out[out.length - 1] = makeCard('SR');
-    }
+    const best = out.reduce((a,b) => RARITY_ORDER.indexOf(b.rarity) > RARITY_ORDER.indexOf(a.rarity) ? b : a);
+    if (RARITY_ORDER.indexOf(best.rarity) < RARITY_ORDER.indexOf('SR')) out[out.length - 1] = makeCard('SR');
   }
   return out;
 }
 
-/* =========================================================
-   7. 卡片 DOM（统一 3:4 裁切）
-   ========================================================= */
 function createCardEl(card, opt){
   opt = opt || {};
   const el = document.createElement('div');
   el.className = 'card r-' + card.rarity + (opt.locked ? ' locked' : '');
-  el.dataset.id = card.id;
-
   const inner = document.createElement('div');
   inner.className = 'card-inner';
 
   const front = document.createElement('div');
   front.className = 'card-face front';
   front.innerHTML =
-    '<div class="card-img-wrap">' +
-      (opt.locked
-        ? '<div class="card-placeholder">❓</div>'
-        : '<img class="card-img" alt="' + card.name + '">') +
-    '</div>' +
+    '<div class="card-img-wrap">' + (opt.locked ? '<div class="card-placeholder">❓</div>' : '<img class="card-img" alt="' + card.name + '">') + '</div>' +
     '<div class="card-badge">' + card.rarity + '</div>' +
     '<div class="flip-hint">↻</div>' +
-    '<div class="card-foot">' +
-      '<div class="card-name">' + (opt.locked ? '???' : card.name) + '</div>' +
-      '<div class="card-power">⚔ ' + fmt(card.power) + '</div>' +
-    '</div>';
-
-  if (!opt.locked){
-    const imgEl = front.querySelector('.card-img');
-    attachImageFallback(imgEl, card);
-  }
+    '<div class="card-foot"><div class="card-name">' + (opt.locked ? '???' : card.name) + '</div>' +
+    '<div class="card-power">⚔ ' + fmt(card.power) + '</div></div>';
+  if (!opt.locked) attachImageFallback(front.querySelector('.card-img'), card);
 
   const back = document.createElement('div');
   back.className = 'card-face back';
   if (opt.locked){
-    back.innerHTML =
-      '<span class="back-rar">' + card.rarity + '</span>' +
-      '<div class="back-name">未获得</div>' +
-      '<div class="back-work">通过召唤或好友交换解锁</div>' +
-      '<div class="back-desc">该角色的卡面与详细介绍将在获得后显示。</div>' +
-      '<div class="back-power">⚔ ???</div>';
+    back.innerHTML = '<span class="back-rar">' + card.rarity + '</span><div class="back-name">未获得</div><div class="back-work">通过召唤或好友交换解锁</div><div class="back-desc">该角色的卡面与详细介绍将在获得后显示。</div><div class="back-power">⚔ ???</div>';
   } else {
-    back.innerHTML =
-      '<span class="back-rar">' + card.rarity + '</span>' +
-      '<div class="back-name">' + card.name + '</div>' +
-      '<div class="back-work">《' + card.work + '》</div>' +
-      '<div class="back-line"></div>' +
-      '<div class="back-desc">CV：' + card.cv + '<br>' + card.desc + '</div>' +
-      '<div class="back-power">⚔ ' + fmt(card.power) + '</div>';
+    back.innerHTML = '<span class="back-rar">' + card.rarity + '</span><div class="back-name">' + card.name + '</div><div class="back-work">《' + card.work + '》</div><div class="back-line"></div><div class="back-desc">CV：' + card.cv + '<br>' + card.desc + '</div><div class="back-power">⚔ ' + fmt(card.power) + '</div>';
   }
 
-  inner.appendChild(front);
-  inner.appendChild(back);
-  el.appendChild(inner);
+  inner.appendChild(front); inner.appendChild(back); el.appendChild(inner);
 
   if (opt.count){
     const badge = document.createElement('div');
     badge.style.cssText = 'position:absolute;top:0;right:0;z-index:8;font-size:11px;font-weight:900;color:#fff;background:var(--blue);padding:2px 7px;border-bottom-left-radius:8px;';
-    badge.textContent = '×' + opt.count;
-    el.appendChild(badge);
+    badge.textContent = '×' + opt.count; el.appendChild(badge);
   }
 
-  if (opt.locked){
-    el.addEventListener('click', () => toast('尚未获得该卡牌'));
-  } else {
-    el.addEventListener('click', () => el.classList.toggle('flipped'));
-  }
+  let downX = 0, downY = 0, moved = false;
+  el.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; moved = false; });
+  el.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) moved = true; });
+  el.addEventListener('click', () => {
+    if (opt.locked){ toast('尚未获得该卡牌'); return; }
+    if (moved) return;
+    if (window.getSelection && String(window.getSelection()).length > 0) return;
+    el.classList.toggle('flipped');
+    if (el.classList.contains('flipped')){
+      back.scrollTop = 0;
+      requestAnimationFrame(() => {
+        const old = back.querySelector('.back-scroll-hint'); if (old) old.remove();
+        if (back.scrollHeight > back.clientHeight + 2){
+          const hint = document.createElement('div');
+          hint.className = 'back-scroll-hint';
+          hint.textContent = '↕ 上下滑动';
+          back.appendChild(hint);
+        }
+      });
+    }
+  });
   return el;
 }
 
-/* =========================================================
-   8. 抽卡特效
-   ========================================================= */
-const FX_CFG = {
-  R:  { c1:'#9bb5d6', dur:550,  p:8  },
-  SR: { c1:'#3b9eff', dur:1100, p:18 },
-  SSR:{ c1:'#ff6eb8', dur:1800, p:36 },
-  UR: { c1:'#ff4fa8', dur:2500, p:60 }
-};
-
+const FX_CFG = { R:{c1:'#9bb5d6',dur:550,p:8}, SR:{c1:'#3b9eff',dur:1100,p:18}, SSR:{c1:'#ff6eb8',dur:1800,p:36}, UR:{c1:'#ff4fa8',dur:2500,p:60} };
 function playFx(topRarity){
   return new Promise(resolve => {
     const cfg = FX_CFG[topRarity] || FX_CFG.R;
     const fx = document.getElementById('fx');
-    fx.style.setProperty('--c1', cfg.c1);
-    fx.style.setProperty('--dur', cfg.dur + 'ms');
+    fx.style.setProperty('--c1', cfg.c1); fx.style.setProperty('--dur', cfg.dur + 'ms');
     fx.className = 'fx show';
-    fx.innerHTML =
-      '<div class="fx-rays"></div>' +
-      '<div class="fx-particles"></div>' +
-      '<div class="fx-orb"></div>' +
-      '<div class="fx-ring"></div>' +
-      '<div class="fx-flash"></div>';
-
+    fx.innerHTML = '<div class="fx-rays"></div><div class="fx-particles"></div><div class="fx-orb"></div><div class="fx-ring"></div><div class="fx-flash"></div>';
     const holder = fx.querySelector('.fx-particles');
     for (let i = 0; i < cfg.p; i++){
       const p = document.createElement('i');
-      const a = Math.random() * Math.PI * 2;
-      const d = 70 + Math.random() * 320;
+      const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 320;
       p.style.setProperty('--x', (Math.cos(a)*d).toFixed(1)+'px');
       p.style.setProperty('--y', (Math.sin(a)*d).toFixed(1)+'px');
       p.style.setProperty('--t', (0.6 + Math.random()*0.9).toFixed(2)+'s');
       p.style.animationDelay = (Math.random()*0.35).toFixed(2)+'s';
       holder.appendChild(p);
     }
-
     if (topRarity === 'SSR' || topRarity === 'UR'){
-      const app = document.getElementById('app');
-      app.classList.remove('shake');
-      void app.offsetWidth;
-      app.classList.add('shake');
+      const app = document.getElementById('app'); app.classList.remove('shake'); void app.offsetWidth; app.classList.add('shake');
       setTimeout(() => app.classList.remove('shake'), 650);
     }
-
-    setTimeout(() => {
-      fx.className = 'fx';
-      fx.innerHTML = '';
-      resolve();
-    }, cfg.dur);
+    setTimeout(() => { fx.className='fx'; fx.innerHTML=''; resolve(); }, cfg.dur);
   });
 }
 
-/* =========================================================
-   9. 抽卡流程
-   ========================================================= */
 async function doPull(n){
-  if (busy) return;
+  if (!currentEmail || busy) return;
   const cost = n === 1 ? COST_1 : COST_10;
   if (state.diamonds < cost){ toast('💎 钻石不足'); return; }
-
-  busy = true;
-  state.diamonds -= cost;
-  updateHUD();
+  busy = true; state.diamonds -= cost; updateHUD();
 
   const results = pullCards(n);
   results.sort((a,b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity));
@@ -985,40 +779,37 @@ async function doPull(n){
     if (countOwned(c.id) === 0 && !newIds.has(c.id)) newIds.add(c.id);
     state.inventory.push({ uid: genUid(), id: c.id, power: c.power });
   });
-  state.pulls += n;
-  recalcPower();
-  save();
-  updateHUD();
+  state.pulls += n; recalcPower(); saveUserGameData(); updateHUD();
 
-  showResults(results, newIds);
-  busy = false;
-}
-
-function showResults(cards, newIds){
   const grid = document.getElementById('resultGrid');
-  grid.innerHTML = '';
-  grid.className = 'result-grid ' + (cards.length === 1 ? 'single' : 'multi');
-
-  cards.forEach((c, i) => {
+  grid.innerHTML = ''; grid.className = 'result-grid ' + (results.length === 1 ? 'single' : 'multi');
+  results.forEach((c, i) => {
     const el = createCardEl(c, { isNew: newIds.has(c.id) });
     el.style.animation = `cardIn .45s ${(i*0.06).toFixed(2)}s cubic-bezier(.2,.9,.3,1.2) both`;
     grid.appendChild(el);
   });
-
-  document.getElementById('resultCount').textContent = cards.length;
+  document.getElementById('resultCount').textContent = results.length;
   document.getElementById('resultOverlay').classList.add('show');
+  busy = false;
 }
 
-/* =========================================================
-   10. HUD
-   ========================================================= */
 function updateHUD(){
   document.getElementById('hudPower').textContent = fmt(state.power);
   document.getElementById('hudDiamond').textContent = fmt(state.diamonds);
+  const u = currentEmail ? usersDB[currentEmail] : null;
+  const nick = (u && u.nickname) ? u.nickname : '未登录';
+  document.getElementById('hudNick').textContent = nick;
+  document.getElementById('rateUser').textContent = currentEmail
+    ? (nick + '（' + maskEmail(currentEmail) + '）')
+    : '未登录';
+  document.getElementById('storageMode').textContent = storageAvailable
+    ? 'localStorage 本地持久化（按账号保存）'
+    : '内存临时存储（当前为沙盒预览，刷新会重置）';
 }
+
 function regenTick(){
-  const now = Date.now();
-  const dt = (now - lastRegen) / 1000;
+  if (!currentEmail) return;
+  const now = Date.now(), dt = (now - lastRegen) / 1000;
   if (dt >= 1){
     const gain = Math.floor(dt * 5);
     if (gain > 0){
@@ -1028,121 +819,35 @@ function regenTick(){
   }
 }
 
-/* =========================================================
-   11. 图鉴
-   ========================================================= */
 function renderDex(){
-  const root = document.getElementById('dexRoot');
-  root.innerHTML = '';
-
+  const root = document.getElementById('dexRoot'); root.innerHTML = '';
   [...RARITY_ORDER].reverse().forEach(rar => {
-    const list = CHARS.filter(c => c.rarity === rar);
-    if (!list.length) return;
-
-    const section = document.createElement('div');
-    section.className = 'dex-section';
-
+    const list = CHARS.filter(c => c.rarity === rar); if (!list.length) return;
+    const section = document.createElement('div'); section.className = 'dex-section';
     const ownedUnique = list.filter(c => countOwned(c.id) > 0).length;
-    const title = document.createElement('div');
-    title.className = 'dex-title';
-    title.style.color = RARITY_COLOR[rar];
+    const title = document.createElement('div'); title.className = 'dex-title'; title.style.color = RARITY_COLOR[rar];
     title.innerHTML = rar + ' <span class="dex-count">' + ownedUnique + ' / ' + list.length + '</span>';
     section.appendChild(title);
-
-    const grid = document.createElement('div');
-    grid.className = 'card-grid';
-    list.forEach(c => {
-      const cnt = countOwned(c.id);
-      const el = createCardEl(
-        { ...c, power: Math.round(c.base) },
-        { locked: cnt === 0, count: cnt }
-      );
-      grid.appendChild(el);
-    });
-
-    section.appendChild(grid);
-    root.appendChild(section);
+    const grid = document.createElement('div'); grid.className = 'card-grid';
+    list.forEach(c => grid.appendChild(createCardEl({ ...c, power: Math.round(c.base) }, { locked: countOwned(c.id) === 0, count: countOwned(c.id) })));
+    section.appendChild(grid); root.appendChild(section);
   });
-}
-
-/* =========================================================
-   12. 好友与交换
-   ========================================================= */
-const FRIEND_SEED = [
-  { id:'f1', name:'星尘旅人', avatar:'🌙', online:true,  cards:['ur_asuka','ssr_rei','sr_shinji','r_gendo'] },
-  { id:'f2', name:'樱落无声', avatar:'🌸', online:true,  cards:['ur_rei','ssr_asuka','sr_maya','sr_xiya'] },
-  { id:'f3', name:'纸飞机',   avatar:'✈️', online:false, cards:['ur_misato','ssr_misato','ssr_youma','r_dog'] },
-  { id:'f4', name:'橘子汽水', avatar:'🍊', online:true,  cards:['ssr_asuka','sr_hikari','sr_shinji','r_gendo'] }
-];
-
-function buildInst(cid){
-  const ch = findChar(cid);
-  if (!ch) return null;
-  return { uid: genUid(), id: cid, power: Math.round(ch.base * (0.95 + Math.random()*0.1)) };
-}
-
-function initFriends(){
-  try{
-    const raw = localStorage.getItem(FRIEND_KEY);
-    if (raw){
-      const d = JSON.parse(raw);
-      if (Array.isArray(d) && d.length){
-        FRIENDS = d.map(f => ({
-          ...f,
-          inventory: (Array.isArray(f.inventory) ? f.inventory : []).filter(c => c && findChar(c.id))
-        }));
-        return;
-      }
-    }
-  }catch(e){}
-
-  FRIENDS = FRIEND_SEED.map(f => ({
-    id:f.id, name:f.name, avatar:f.avatar, online:f.online,
-    inventory: f.cards.map(buildInst).filter(Boolean)
-  }));
-  saveFriends();
-}
-function saveFriends(){
-  try{ localStorage.setItem(FRIEND_KEY, JSON.stringify(FRIENDS)); }catch(e){}
 }
 
 function bestRarity(f){
   let best = 'R';
-  f.inventory.forEach(inst => {
-    const ch = findChar(inst.id);
-    if (!ch) return;
-    if (RARITY_ORDER.indexOf(ch.rarity) > RARITY_ORDER.indexOf(best)) best = ch.rarity;
-  });
+  f.inventory.forEach(inst => { const ch = findChar(inst.id); if (ch && RARITY_ORDER.indexOf(ch.rarity) > RARITY_ORDER.indexOf(best)) best = ch.rarity; });
   return best;
 }
-
 function renderFriendList(){
-  const wrap = document.getElementById('friendList');
-  wrap.innerHTML = '';
+  const wrap = document.getElementById('friendList'); wrap.innerHTML = '';
   FRIENDS.forEach(f => {
-    const row = document.createElement('div');
-    row.className = 'friend-row';
-
-    const av = document.createElement('div');
-    av.className = 'friend-avatar';
-    av.textContent = f.avatar;
-
-    const info = document.createElement('div');
-    info.className = 'friend-info';
-    info.innerHTML =
-      '<div class="friend-name">' + f.name + (f.online ? ' 🟢' : '') + '</div>' +
-      '<div class="friend-sub">持有 ' + f.inventory.length + ' 张 · 最高 ' + bestRarity(f) + '</div>';
-
-    const btn = document.createElement('button');
-    btn.className = 'friend-btn';
-    btn.textContent = '交换';
-    btn.disabled = f.inventory.length === 0;
-    btn.onclick = () => openTrade(f.id);
-
-    row.appendChild(av);
-    row.appendChild(info);
-    row.appendChild(btn);
-    wrap.appendChild(row);
+    const row = document.createElement('div'); row.className = 'friend-row';
+    const av = document.createElement('div'); av.className = 'friend-avatar'; av.textContent = f.avatar;
+    const info = document.createElement('div'); info.className = 'friend-info';
+    info.innerHTML = '<div class="friend-name">' + f.name + (f.online ? ' 🟢' : '') + '</div><div class="friend-sub">持有 ' + f.inventory.length + ' 张 · 最高 ' + bestRarity(f) + '</div>';
+    const btn = document.createElement('button'); btn.className = 'friend-btn'; btn.textContent = '交换'; btn.disabled = f.inventory.length === 0; btn.onclick = () => openTrade(f.id);
+    row.appendChild(av); row.appendChild(info); row.appendChild(btn); wrap.appendChild(row);
   });
 }
 
@@ -1151,208 +856,122 @@ const RANDOM_AVATARS = ['🌙','🌸','⭐','🍀','🎧','🐱','🦊','🌊','
 function addRandomFriend(){
   const used = new Set(FRIENDS.map(f => f.name));
   let name = '';
-  do{
-    name = RANDOM_NAMES[Math.floor(Math.random()*RANDOM_NAMES.length)] + Math.floor(Math.random()*90+10);
-  } while (used.has(name));
-
+  do{ name = RANDOM_NAMES[Math.floor(Math.random()*RANDOM_NAMES.length)] + Math.floor(Math.random()*90+10); } while (used.has(name));
   const inv = [];
-  const count = 3 + Math.floor(Math.random()*3);
-  for (let i=0;i<count;i++){
-    const c = makeCard();
-    inv.push({ uid: genUid(), id:c.id, power:c.power });
-  }
-  FRIENDS.push({
-    id:'f'+genUid(),
-    name,
-    avatar:RANDOM_AVATARS[Math.floor(Math.random()*RANDOM_AVATARS.length)],
-    online: Math.random() > 0.3,
-    inventory: inv
-  });
-  saveFriends();
-  renderFriendList();
-  toast('🎉 已添加好友「' + name + '」');
+  for (let i = 0; i < 3 + Math.floor(Math.random()*3); i++){ const c = makeCard(); inv.push({ uid: genUid(), id: c.id, power: c.power }); }
+  FRIENDS.push({ id:'f'+genUid(), name, avatar:RANDOM_AVATARS[Math.floor(Math.random()*RANDOM_AVATARS.length)], online: Math.random() > 0.3, inventory: inv });
+  saveUserGameData(); renderFriendList(); toast('🎉 已添加好友「' + name + '」');
 }
 
 function openTrade(fid){
-  const f = FRIENDS.find(x => x.id === fid);
-  if (!f) return;
+  const f = FRIENDS.find(x => x.id === fid); if (!f) return;
   tradeState = { friendId:fid, theirUid:null, myUid:null };
   document.getElementById('tradeTitle').textContent = '与 ' + f.name + ' 交换';
   document.getElementById('tradeOverlay').classList.add('show');
   renderTradePanel();
 }
-function closeTrade(){
-  document.getElementById('tradeOverlay').classList.remove('show');
-  tradeState = { friendId:null, theirUid:null, myUid:null };
-}
+function closeTrade(){ document.getElementById('tradeOverlay').classList.remove('show'); tradeState = { friendId:null, theirUid:null, myUid:null }; }
 
 function miniTradeCard(ch, uid, selected, onClick){
   const el = document.createElement('div');
   el.className = 'trade-card r-' + ch.rarity + (selected ? ' selected' : '');
-  el.innerHTML =
-    '<div class="tc-badge">' + ch.rarity + '</div>' +
-    '<img alt="' + ch.name + '">' +
-    '<div class="tc-name">' + ch.name + '</div>';
+  el.innerHTML = '<div class="tc-badge">' + ch.rarity + '</div><img alt="' + ch.name + '"><div class="tc-name">' + ch.name + '</div>';
   attachImageFallback(el.querySelector('img'), ch);
   el.onclick = onClick;
   return el;
 }
-
 function renderTradePanel(){
-  const f = FRIENDS.find(x => x.id === tradeState.friendId);
-  if (!f) return;
-
-  const theirGrid = document.getElementById('theirGrid');
-  theirGrid.innerHTML = '';
+  const f = FRIENDS.find(x => x.id === tradeState.friendId); if (!f) return;
+  const theirGrid = document.getElementById('theirGrid'); theirGrid.innerHTML = '';
   f.inventory.forEach(inst => {
-    const ch = findChar(inst.id);
-    if (!ch) return;
-    const el = miniTradeCard(ch, inst.uid, tradeState.theirUid === inst.uid, () => {
+    const ch = findChar(inst.id); if (!ch) return;
+    theirGrid.appendChild(miniTradeCard(ch, inst.uid, tradeState.theirUid === inst.uid, () => {
       tradeState.theirUid = tradeState.theirUid === inst.uid ? null : inst.uid;
       renderTradePanel();
-    });
-    theirGrid.appendChild(el);
+    }));
   });
-
-  const myGrid = document.getElementById('myGrid');
-  myGrid.innerHTML = '';
+  const myGrid = document.getElementById('myGrid'); myGrid.innerHTML = '';
   if (!state.inventory.length){
     myGrid.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:13px;padding:16px;text-align:center;border:1px dashed var(--border);border-radius:12px;">你还没有卡牌，先去召唤吧</div>';
   } else {
-    const sorted = [...state.inventory].sort((a,b) => {
-      const ca = findChar(a.id), cb = findChar(b.id);
-      if (!ca || !cb) return 0;
-      return RARITY_ORDER.indexOf(cb.rarity) - RARITY_ORDER.indexOf(ca.rarity);
-    });
-    sorted.forEach(inst => {
-      const ch = findChar(inst.id);
-      if (!ch) return;
-      const el = miniTradeCard(ch, inst.uid, tradeState.myUid === inst.uid, () => {
-        tradeState.myUid = tradeState.myUid === inst.uid ? null : inst.uid;
-        renderTradePanel();
+    [...state.inventory].sort((a,b) => RARITY_ORDER.indexOf(findChar(b.id).rarity) - RARITY_ORDER.indexOf(findChar(a.id).rarity))
+      .forEach(inst => {
+        const ch = findChar(inst.id); if (!ch) return;
+        myGrid.appendChild(miniTradeCard(ch, inst.uid, tradeState.myUid === inst.uid, () => {
+          tradeState.myUid = tradeState.myUid === inst.uid ? null : inst.uid;
+          renderTradePanel();
+        }));
       });
-      myGrid.appendChild(el);
-    });
   }
-
   updateTradePreview();
 }
-
 function computeTrade(){
   if (!tradeState.friendId || !tradeState.theirUid || !tradeState.myUid) return null;
-  const f = FRIENDS.find(x => x.id === tradeState.friendId);
-  if (!f) return null;
+  const f = FRIENDS.find(x => x.id === tradeState.friendId); if (!f) return null;
   const theirInst = f.inventory.find(c => c.uid === tradeState.theirUid);
   const myInst = state.inventory.find(c => c.uid === tradeState.myUid);
   if (!theirInst || !myInst) return null;
   const theirCh = findChar(theirInst.id), myCh = findChar(myInst.id);
   if (!theirCh || !myCh) return null;
-
-  const myIdx = RARITY_ORDER.indexOf(myCh.rarity);
-  const theirIdx = RARITY_ORDER.indexOf(theirCh.rarity);
-  const fee = myIdx < theirIdx ? Math.max(0, RARITY_VALUE[theirCh.rarity] - RARITY_VALUE[myCh.rarity]) : 0;
+  const fee = RARITY_ORDER.indexOf(myCh.rarity) < RARITY_ORDER.indexOf(theirCh.rarity)
+    ? Math.max(0, RARITY_VALUE[theirCh.rarity] - RARITY_VALUE[myCh.rarity]) : 0;
   return { theirInst, myInst, theirCh, myCh, fee };
 }
-
 function updateTradePreview(){
-  const el = document.getElementById('tradePreview');
-  const btn = document.getElementById('tradeConfirm');
-  const t = computeTrade();
-  if (!t){
-    el.innerHTML = '请从双方各选择一张卡牌';
-    btn.disabled = true;
-    return;
-  }
-  const feeHtml = t.fee > 0
-    ? '<div>低稀有度换高稀有度，需补 <b>💎 ' + fmt(t.fee) + '</b>' + (t.fee > state.diamonds ? '（钻石不足）' : '') + '</div>'
-    : '<div style="color:#2ea86f">同稀有度或高换低，无需补钻石</div>';
-
-  el.innerHTML =
-    '<div><b>' + t.myCh.name + ' (' + t.myCh.rarity + ')</b> ⇄ <b>' + t.theirCh.name + ' (' + t.theirCh.rarity + ')</b></div>' +
-    feeHtml;
+  const el = document.getElementById('tradePreview'), btn = document.getElementById('tradeConfirm'), t = computeTrade();
+  if (!t){ el.innerHTML = '请从双方各选择一张卡牌'; btn.disabled = true; return; }
+  el.innerHTML = '<div><b>' + t.myCh.name + ' (' + t.myCh.rarity + ')</b> ⇄ <b>' + t.theirCh.name + ' (' + t.theirCh.rarity + ')</b></div>' +
+    (t.fee > 0 ? '<div>低换高需补 <b>💎 ' + fmt(t.fee) + '</b>' + (t.fee > state.diamonds ? '（钻石不足）' : '') + '</div>' : '<div style="color:#2ea86f">无需补钻石</div>');
   btn.disabled = t.fee > state.diamonds;
 }
-
 function doTrade(){
-  const t = computeTrade();
-  if (!t || t.fee > state.diamonds) return;
-  const f = FRIENDS.find(x => x.id === tradeState.friendId);
-  if (!f) return;
+  const t = computeTrade(); if (!t || t.fee > state.diamonds) return;
+  const f = FRIENDS.find(x => x.id === tradeState.friendId); if (!f) return;
 
   state.diamonds -= t.fee;
-  state.inventory = state.inventory.filter(c => c.uid !== t.myInst.uid);
-  f.inventory.push(t.myInst);
+  state.inventory = state.inventory.filter(c => c.uid !== t.myInst.uid); f.inventory.push(t.myInst);
+  f.inventory = f.inventory.filter(c => c.uid !== t.theirInst.uid); state.inventory.push(t.theirInst);
 
-  f.inventory = f.inventory.filter(c => c.uid !== t.theirInst.uid);
-  state.inventory.push(t.theirInst);
-
-  recalcPower();
-  save();
-  saveFriends();
-  updateHUD();
-  closeTrade();
-  renderDex();
-  renderFriendList();
-  renderRank();
+  recalcPower(); saveUserGameData(); updateHUD(); closeTrade(); renderDex(); renderFriendList(); renderRank();
   toast('🎉 交换成功：获得「' + t.theirCh.name + '」' + (t.fee > 0 ? '，消耗 💎 ' + fmt(t.fee) : ''));
 }
 
-/* =========================================================
-   13. 排行榜
-   ========================================================= */
 function randInt(a,b){ return Math.floor(a + Math.random()*(b-a+1)); }
 function getLeaderboard(){
   if (LEADERBOARD) return LEADERBOARD;
-  try{
-    const saved = localStorage.getItem('gacha_jsdmirror_lb_v1');
-    if (saved){ LEADERBOARD = JSON.parse(saved); return LEADERBOARD; }
-  }catch(e){}
   const A = ['星','夜','孤','苍','千','霜','极','白','紫','雷','风','月','雪','炎','影','光','暗','晨','暮','幻','赤','青','银','金','冰','焰','梦','云'];
   const B = ['尘','雨','蓝','夏','猫','华','光','焰','霜','语','歌','舞','刃','心','梦','痕','者','神','客','狼','狐','鹰','龙','渊','穹','曦','冥','岚'];
   const E = ['🌙','⭐','🔥','❄️','⚡','🌊','🍀','🌸','🗡️','🐉','🦊','👑','🌌'];
-  const used = new Set();
-  const list = [];
-  for (let i=0;i<99;i++){
+  const used = new Set(), list = [];
+  for (let i=0; i<99; i++){
     let name;
     do{ name = A[randInt(0,A.length-1)] + B[randInt(0,B.length-1)]; } while(used.has(name));
     used.add(name);
-    const power = Math.round(120000 * Math.pow(0.955, i)) + randInt(0, 800);
-    list.push({ name, power, avatar:E[randInt(0,E.length-1)] });
+    list.push({ name, power: Math.round(120000*Math.pow(0.955,i)) + randInt(0,800), avatar:E[randInt(0,E.length-1)] });
   }
   list.sort((a,b)=>b.power-a.power);
   LEADERBOARD = list;
-  try{ localStorage.setItem('gacha_jsdmirror_lb_v1', JSON.stringify(list)); }catch(e){}
   return list;
 }
-
 function renderRank(){
-  const list = getLeaderboard().concat([{
-    name:'我（冒险者）', power:state.power, avatar:'🌟', me:true
-  }]);
-  list.sort((a,b)=>b.power-a.power);
-  const top = list.slice(0,100);
-
-  const wrap = document.getElementById('rankList');
-  wrap.innerHTML = '';
-  top.forEach((p,i) => {
+  const u = currentEmail ? usersDB[currentEmail] : null;
+  const myName = (u && u.nickname) ? (u.nickname + '（我）') : '我（冒险者）';
+  const list = getLeaderboard().concat([{ name: myName, power: state.power, avatar:'🌟', me:true }])
+    .sort((a,b)=>b.power-a.power).slice(0,100);
+  const wrap = document.getElementById('rankList'); wrap.innerHTML = '';
+  list.forEach((p,i) => {
     const row = document.createElement('div');
     let cls = 'rank-row';
-    if (i===0) cls += ' top1';
-    else if (i===1) cls += ' top2';
-    else if (i===2) cls += ' top3';
+    if (i===0) cls += ' top1'; else if (i===1) cls += ' top2'; else if (i===2) cls += ' top3';
     if (p.me) cls += ' me';
     row.className = cls;
-    row.innerHTML =
-      '<div class="rank-no">' + (i+1) + '</div>' +
-      '<div class="rank-avatar">' + p.avatar + '</div>' +
-      '<div class="rank-name">' + p.name + '</div>' +
-      '<div class="rank-power">⚔ ' + fmt(p.power) + '</div>';
+    row.innerHTML = '<div class="rank-no">' + (i+1) + '</div><div class="rank-avatar">' + p.avatar + '</div><div class="rank-name">' + p.name + '</div><div class="rank-power">⚔ ' + fmt(p.power) + '</div>';
     wrap.appendChild(row);
   });
 }
 
 /* =========================================================
-   14. 启动
+   6. 启动与事件
    ========================================================= */
 let toastTimer = null;
 function toast(msg){
@@ -1365,34 +984,48 @@ function toast(msg){
 }
 
 function initBanner(){
-  const sampleChars = [CHARS[0], CHARS[1], CHARS[2]];
-  ['bannerPill1','bannerPill2','bannerPill3'].forEach((id, i) => {
-    const wrap = document.getElementById(id);
-    const ch = sampleChars[i];
-    if (!ch) return;
-    const img = document.createElement('img');
-    img.alt = ch.name;
-    wrap.appendChild(img);
-    attachImageFallback(img, ch);
+  ['bannerPill1','bannerPill2','bannerPill3'].forEach((id,i) => {
+    const wrap = document.getElementById(id); if (!wrap) return;
+    wrap.innerHTML = '';
+    const ch = CHARS[i]; if (!ch) return;
+    const img = document.createElement('img'); img.alt = ch.name;
+    wrap.appendChild(img); attachImageFallback(img, ch);
   });
 }
 
+function enterGame(){
+  if (!currentEmail) return;
+  loadUserGameData(currentEmail);
+  lastRegen = Date.now();
+  updateHUD();
+  initBanner();
+  renderDex();
+  renderFriendList();
+  renderRank();
+  document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === 'gacha'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-gacha').classList.add('active');
+}
+
 function bind(){
-  document.getElementById('pull1').onclick = () => doPull(1);
-  document.getElementById('pull10').onclick = () => doPull(10);
+  document.getElementById('authSubmitBtn').addEventListener('click', handleAuthSubmit);
+  document.getElementById('passwordInput').addEventListener('keydown', e => { if (e.key === 'Enter') handleAuthSubmit(); });
+  document.getElementById('nickConfirmBtn').addEventListener('click', confirmNickname);
+  document.getElementById('nickInput').addEventListener('keydown', e => { if (e.key === 'Enter') confirmNickname(); });
+  document.getElementById('logoutBtn').addEventListener('click', logout);
 
-  document.getElementById('resultClose').onclick = () => {
+  document.getElementById('pull1').addEventListener('click', () => doPull(1));
+  document.getElementById('pull10').addEventListener('click', () => doPull(10));
+  document.getElementById('resultClose').addEventListener('click', () => {
     document.getElementById('resultOverlay').classList.remove('show');
-    renderDex();
-    renderRank();
-  };
-
-  document.getElementById('addFriendBtn').onclick = addRandomFriend;
-  document.getElementById('tradeClose').onclick = closeTrade;
-  document.getElementById('tradeConfirm').onclick = doTrade;
+    renderDex(); renderRank();
+  });
+  document.getElementById('addFriendBtn').addEventListener('click', addRandomFriend);
+  document.getElementById('tradeClose').addEventListener('click', closeTrade);
+  document.getElementById('tradeConfirm').addEventListener('click', doTrade);
 
   document.querySelectorAll('.tabbar button').forEach(btn => {
-    btn.onclick = () => {
+    btn.addEventListener('click', () => {
       const tab = btn.dataset.tab;
       document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
@@ -1400,23 +1033,26 @@ function bind(){
       if (tab === 'dex') renderDex();
       if (tab === 'friend') renderFriendList();
       if (tab === 'rank') renderRank();
-    };
+    });
   });
 }
 
 function init(){
-  load();
-  initFriends();
-  updateHUD();
+  loadUsersDB();
   bind();
   initBanner();
-  renderDex();
-  renderFriendList();
-  renderRank();
+  updateHUD();
+
+  const sessionEmail = safeStorage.getItem(SESSION_KEY);
+  if (sessionEmail && usersDB[sessionEmail]){
+    currentEmail = sessionEmail;
+    document.getElementById('authOverlay').classList.add('hidden');
+    if (!usersDB[sessionEmail].nickname) openNickModal('');
+    else enterGame();
+  }
 
   setInterval(() => {
-    regenTick();
-    updateHUD();
+    if (currentEmail){ regenTick(); updateHUD(); }
   }, 1000);
 }
 init();
