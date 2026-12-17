@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>星海召唤 · 邮箱账号版</title>
+<title>星海召唤 · Supabase 跨设备同步版</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
   --blue:#3b9eff; --blue-deep:#1d6fe0; --blue-soft:#e8f3ff;
@@ -39,6 +40,9 @@ body{
 .hud-group{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .hud{display:flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;background:#fff;border:1px solid var(--border);font-size:12px;font-weight:800}
 .hud.power{color:var(--pink-deep)} .hud.dia{color:var(--blue-deep)}
+.sync-badge{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;background:#eef7ff;color:var(--blue-deep);border:1px solid var(--border);white-space:nowrap;cursor:pointer}
+.sync-badge.ok{background:#ecfdf5;color:#16a34a;border-color:#bbf7d0}
+.sync-badge.err{background:#fff1f1;color:#dc2626;border-color:#fecaca}
 .user-chip{display:flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:#fff;border:1px solid var(--border);font-size:12px;font-weight:800;max-width:160px}
 .user-chip .nick{max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--blue-deep)}
 .logout-btn{border:1px solid var(--border);background:#fff;color:var(--muted);font-family:inherit;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;cursor:pointer}
@@ -56,6 +60,25 @@ body{
 .b-pill:nth-child(2){animation-delay:.5s;border-color:var(--blue)}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 .b-pill img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* 每日签到 */
+.signin-box{
+  margin-bottom:14px;padding:12px 14px;border-radius:16px;
+  background:linear-gradient(135deg,#fff7fb,#eef7ff);
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  box-shadow:0 6px 18px rgba(59,158,255,.08);
+}
+.signin-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.signin-title{font-size:13px;font-weight:900;color:var(--ink)}
+.signin-sub{font-size:11px;color:var(--muted)}
+.signin-btn{
+  border:none;border-radius:999px;padding:9px 16px;cursor:pointer;
+  font-family:inherit;font-size:12px;font-weight:900;color:#fff;
+  background:linear-gradient(135deg,var(--pink),var(--pink-deep));
+  box-shadow:0 6px 14px rgba(255,110,184,.3);white-space:nowrap;
+}
+.signin-btn:disabled{opacity:.55;background:#cbd5e1;box-shadow:none;cursor:default}
 
 .pull-area{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pull-btn{border:none;border-radius:16px;padding:16px 12px;font-family:inherit;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(135deg,var(--blue),var(--blue-deep));box-shadow:0 10px 22px rgba(59,158,255,.32)}
@@ -104,8 +127,25 @@ body{
 .back-power{font-size:clamp(11px,4.6cqw,14px);font-weight:900;color:var(--blue-deep);border-top:1px solid var(--border);padding-top:5px;margin-top:2px;background:rgba(255,255,255,.75);position:sticky;bottom:-6px}
 .back-scroll-hint{position:sticky;bottom:-6px;align-self:flex-end;margin:0 -4px -4px;padding:2px 6px;font-size:9px;font-weight:800;color:var(--blue-deep);background:linear-gradient(0deg,rgba(255,255,255,.98),rgba(255,255,255,.85) 70%,transparent);border-radius:6px;pointer-events:none}
 
+.card.r-SSR .card-face.front::after,.card.r-UR .card-face.front::after{content:'';position:absolute;top:-60%;left:-70%;width:45%;height:220%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:rotate(20deg) translateX(-260%);animation:shine 2.8s ease-in-out infinite;pointer-events:none;z-index:3}
+@keyframes shine{0%{transform:rotate(20deg) translateX(-280%)}55%,100%{transform:rotate(20deg) translateX(460%)}}
+.card.r-UR{animation:urGlow 2.6s ease-in-out infinite}
+@keyframes urGlow{0%,100%{box-shadow:0 0 0 2px #ff6eb8,0 0 18px rgba(255,110,184,.55)}50%{box-shadow:0 0 0 2px #3b9eff,0 0 24px rgba(59,158,255,.65)}}
+
 .fx{position:fixed;inset:0;z-index:999;pointer-events:none;display:none;overflow:hidden}
 .fx.show{display:block}
+.fx-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash var(--dur) ease-out forwards}
+@keyframes flash{0%,55%{opacity:0}68%{opacity:.85}100%{opacity:0}}
+.fx-orb{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--c1) 38%,transparent 72%);animation:orbGrow var(--dur) cubic-bezier(.15,.9,.25,1) forwards}
+@keyframes orbGrow{0%{transform:scale(.1);opacity:0}20%{opacity:1}60%{transform:scale(10);opacity:1}100%{transform:scale(28);opacity:0}}
+.fx-ring{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;border:3px solid var(--c1);box-shadow:0 0 20px var(--c1),inset 0 0 20px var(--c1);animation:ringOut calc(var(--dur)*.85) ease-out forwards}
+@keyframes ringOut{0%{transform:scale(.15);opacity:0}15%{opacity:1}100%{transform:scale(9);opacity:0}}
+.fx-rays{position:absolute;left:50%;top:50%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;opacity:0;background:repeating-conic-gradient(from 0deg,var(--c1) 0deg 3deg,transparent 3deg 12deg);-webkit-mask-image:radial-gradient(circle,#000 0%,#000 6%,transparent 50%);mask-image:radial-gradient(circle,#000 0%,#000 6%,transparent 50%);animation:rays var(--dur) ease-out forwards}
+@keyframes rays{0%{opacity:0;transform:rotate(0deg) scale(.3)}35%{opacity:.6}100%{opacity:0;transform:rotate(120deg) scale(1.3)}}
+.fx-particles{position:absolute;inset:0}
+.fx-particles i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 10px 2px var(--c1);animation:pOut var(--t) ease-out forwards}
+@keyframes pOut{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+
 .overlay{position:fixed;inset:0;z-index:500;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px 14px;overflow-y:auto;opacity:0;pointer-events:none;transition:.25s}
 .overlay.show{opacity:1;pointer-events:auto}
 .overlay-box{width:100%;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:16px;margin:auto}
@@ -155,7 +195,6 @@ body{
 .trade-confirm{border:none;border-radius:999px;padding:13px;font-family:inherit;font-size:15px;font-weight:900;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--pink))}
 .trade-confirm:disabled{opacity:.35;cursor:not-allowed}
 
-/* 邮箱登录层 */
 .auth-overlay{position:fixed;inset:0;z-index:1200;background:radial-gradient(700px 500px at 15% 10%, rgba(59,158,255,.22), transparent 60%),radial-gradient(700px 500px at 85% 90%, rgba(255,110,184,.2), transparent 60%),linear-gradient(180deg,#f4f9ff,#fff5fb);display:flex;align-items:center;justify-content:center;padding:20px}
 .auth-overlay.hidden{display:none}
 .auth-card{width:100%;max-width:400px;background:rgba(255,255,255,.97);border:1px solid var(--border);border-radius:24px;box-shadow:0 24px 60px rgba(59,158,255,.16);padding:28px 24px;display:flex;flex-direction:column;gap:14px}
@@ -169,8 +208,6 @@ body{
 .auth-hint.ok{color:#16a34a} .auth-hint.err{color:#dc2626}
 .auth-submit{border:none;border-radius:999px;padding:13px;cursor:pointer;font-family:inherit;font-size:15px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--blue),var(--pink));box-shadow:0 10px 24px rgba(255,110,184,.32);transition:.15s}
 .auth-submit:disabled{opacity:.55;cursor:not-allowed}
-.auth-switch{font-size:12px;color:var(--muted);text-align:center}
-.auth-switch b{color:var(--blue-deep);cursor:pointer}
 
 .nick-overlay{position:fixed;inset:0;z-index:1300;background:rgba(15,23,42,.45);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
 .nick-overlay.show{display:flex}
@@ -197,33 +234,27 @@ body{
 </head>
 <body>
 
-<!-- 邮箱登录/注册 -->
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-card">
     <div class="auth-title">星海召唤</div>
-    <div class="auth-sub" id="authSub">邮箱注册 / 登录</div>
-
+    <div class="auth-sub">邮箱账号 · Supabase 跨设备同步</div>
     <div class="auth-field">
       <div class="auth-label">邮箱</div>
-      <input class="auth-input" id="emailInput" type="email" placeholder="请输入邮箱，如 player@example.com" autocomplete="email">
+      <input class="auth-input" id="emailInput" type="email" placeholder="例如 test1@example.com" autocomplete="email">
     </div>
-
     <div class="auth-field">
       <div class="auth-label">密码</div>
-      <input class="auth-input" id="passwordInput" type="password" placeholder="请输入密码（至少 6 位）" autocomplete="current-password">
+      <input class="auth-input" id="passwordInput" type="password" placeholder="至少 6 位密码" autocomplete="current-password">
     </div>
-
-    <div class="auth-hint" id="authHint">新邮箱会自动注册，老邮箱直接登录</div>
-
+    <div class="auth-hint" id="authHint">首次使用会自动注册；已有账号直接登录</div>
     <button class="auth-submit" id="authSubmitBtn" type="button">登录 / 注册</button>
   </div>
 </div>
 
-<!-- 首次昵称 -->
 <div class="nick-overlay" id="nickOverlay">
   <div class="nick-card">
     <div class="nick-title">设置你的昵称</div>
-    <div class="nick-desc" id="nickEmailDesc">首次登录需要设置唯一昵称（2~12 个字符）</div>
+    <div class="nick-desc" id="nickEmailDesc">首次登录需设置唯一昵称（2~12 个字符）</div>
     <input class="auth-input" id="nickInput" maxlength="12" placeholder="请输入昵称">
     <div class="nick-error" id="nickError"></div>
     <button class="auth-submit" id="nickConfirmBtn" type="button">确认昵称</button>
@@ -236,6 +267,7 @@ body{
     <div class="hud-group">
       <div class="hud power">⚔ <span id="hudPower">0</span></div>
       <div class="hud dia">💎 <span id="hudDiamond">10000</span></div>
+      <div class="sync-badge" id="syncBadge" title="点击立即同步">连接云端...</div>
       <div class="user-chip" id="userChip"><span class="nick" id="hudNick">未登录</span></div>
       <button class="logout-btn" id="logoutBtn" type="button">退出</button>
     </div>
@@ -250,20 +282,29 @@ body{
 
   <main class="content">
     <div class="sandbox-banner" id="sandboxBanner">
-      ⚠️ 当前预览环境禁用了 localStorage，账号数据仅保存在内存中，刷新会重置。把本页保存为 HTML 在浏览器打开，或部署成正式网址后即可持久化。
+      ⚠️ 当前环境无法连接 Supabase（可能网络受限或密钥/RLS 配置问题），已降级为本地暂存。
     </div>
 
     <section id="panel-gacha" class="panel active">
       <div class="banner">
         <div>
           <h1>星海召唤</h1>
-          <p>邮箱账号 · 按账号保存抽卡数据</p>
+          <p>Supabase 云端同步 · 每日签到领钻石</p>
         </div>
         <div class="banner-preview">
           <div class="b-pill" id="bannerPill1"></div>
           <div class="b-pill" id="bannerPill2"></div>
           <div class="b-pill" id="bannerPill3"></div>
         </div>
+      </div>
+
+      <!-- 每日签到 -->
+      <div class="signin-box">
+        <div class="signin-info">
+          <div class="signin-title">📅 每日签到</div>
+          <div class="signin-sub" id="signinSub">每天可领取 100 💎，跨设备同步</div>
+        </div>
+        <button class="signin-btn" id="signinBtn" type="button">签到 +100 💎</button>
       </div>
 
       <div class="pull-area">
@@ -280,7 +321,9 @@ body{
 
       <div class="rate-note">
         <b>当前账号：</b><span id="rateUser">未登录</span><br>
-        <b>存储状态：</b><span id="storageMode">检测中...</span>
+        <b>云端状态：</b><span id="cloudStatus">检测中...</span><br>
+        <b>钻石获取：</b>已关闭每秒自动增加，改为每日签到 +100 💎。<br>
+        <b>同步说明：</b>右上角云端徽章可点击立即同步；每 6 秒自动拉取一次。
       </div>
     </section>
 
@@ -337,36 +380,60 @@ body{
 
 <script>
 /* =========================================================
-   1. 安全存储（避免沙盒 iframe 直接 localStorage 报错）
+   1. Supabase 初始化
    ========================================================= */
-const memoryStore = {};
-let storageAvailable = false;
-try{
-  const k = '__gacha_email_test__';
-  window.localStorage.setItem(k, '1');
-  window.localStorage.removeItem(k);
-  storageAvailable = true;
-}catch(e){
-  storageAvailable = false;
+const SUPABASE_RAW_URL = 'https://yiqzivvrdtogphgpbkdg.supabase.co/rest/v1/';
+const SUPABASE_URL = SUPABASE_RAW_URL.replace(/\/rest\/v1\/?$/, '');
+const SUPABASE_KEY = 'sb_publishable_65TzyO8GeogEKxcpcS2mow_YHv2pmmw';
+
+let sb = null;
+let cloudReady = false;
+
+function initSupabase(){
+  try{
+    if (typeof supabase === 'undefined'){
+      console.warn('Supabase SDK 未加载');
+      return false;
+    }
+    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+    cloudReady = true;
+    return true;
+  }catch(e){
+    console.error('Supabase 初始化失败', e);
+    cloudReady = false;
+    return false;
+  }
 }
+
+const memoryStore = {};
+let lsAvailable = false;
+try{
+  const k = '__sb_gacha_test__';
+  localStorage.setItem(k, '1');
+  localStorage.removeItem(k);
+  lsAvailable = true;
+}catch(e){ lsAvailable = false; }
+
 const safeStorage = {
   getItem(k){
-    if (storageAvailable){ try{ return window.localStorage.getItem(k); }catch(e){} }
+    if (lsAvailable){ try{ return localStorage.getItem(k); }catch(e){} }
     return Object.prototype.hasOwnProperty.call(memoryStore, k) ? memoryStore[k] : null;
   },
   setItem(k, v){
-    if (storageAvailable){ try{ window.localStorage.setItem(k, v); return; }catch(e){} }
+    if (lsAvailable){ try{ localStorage.setItem(k, v); return; }catch(e){} }
     memoryStore[k] = String(v);
   },
   removeItem(k){
-    if (storageAvailable){ try{ window.localStorage.removeItem(k); }catch(e){} }
+    if (lsAvailable){ try{ localStorage.removeItem(k); }catch(e){} }
     delete memoryStore[k];
   }
 };
-if (!storageAvailable) document.getElementById('sandboxBanner').classList.add('show');
+const SESSION_KEY = 'sb_gacha_session_email_v1';
 
 /* =========================================================
-   2. 图源与卡池数据
+   2. 卡池数据
    ========================================================= */
 const CDN_BASE = 'https://cdn.jsdmirror.com/gh/imbbear/card-images@main/';
 function cdnUrl(p){ return CDN_BASE + p.split('/').map(encodeURIComponent).join('/'); }
@@ -450,35 +517,25 @@ function attachImageFallback(imgEl, char){
 }
 
 /* =========================================================
-   3. 邮箱账号系统
+   3. 账号与云端
    ========================================================= */
-const USERS_KEY = 'gacha_email_users_db_v1';
-const SESSION_KEY = 'gacha_email_session_v1';
 const RESERVED_NICKS = ['星尘旅人','樱落无声','纸飞机','橘子汽水','管理员','系统','星海召唤'];
 
-let usersDB = {};
 let currentEmail = null;
+let currentNickname = '';
+let currentPwdHash = '';
 let pendingNickEmail = null;
+let lastCloudUpdatedAt = 0;
 
-function loadUsersDB(){
-  try{
-    const raw = safeStorage.getItem(USERS_KEY);
-    usersDB = raw ? (JSON.parse(raw) || {}) : {};
-  }catch(e){ usersDB = {}; }
-}
-function saveUsersDB(){
-  safeStorage.setItem(USERS_KEY, JSON.stringify(usersDB));
-}
-function isValidEmail(e){
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+function isValidEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+function escapeHtml(str){
+  return String(str == null ? '' : str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
 function maskEmail(e){
-  if (!e || !e.includes('@')) return e;
-  const [name, domain] = e.split('@');
-  const head = name.slice(0, Math.min(2, name.length));
-  return head + '***@' + domain;
+  if (!e || !e.includes('@')) return e || '';
+  const [a,b] = e.split('@');
+  return a.slice(0, Math.min(2, a.length)) + '***@' + b;
 }
-// 仅本地演示用简易哈希，正式项目必须由后端做 bcrypt/argon2
 function simpleHash(str){
   let h = 2166136261;
   for (let i = 0; i < str.length; i++){
@@ -487,61 +544,230 @@ function simpleHash(str){
   }
   return (h >>> 0).toString(16);
 }
+function getTodayStr(){
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 function setAuthHint(msg, cls){
   const el = document.getElementById('authHint');
   el.textContent = msg;
   el.className = 'auth-hint' + (cls ? ' ' + cls : '');
 }
-
-function createNewUser(email, pwdHash){
-  return {
-    email,
-    pwdHash,
-    nickname:'',
-    createdAt: Date.now(),
-    diamonds: 10000,
-    power: 0,
-    pulls: 0,
-    inventory: [],
-    friends: null
-  };
+function setCloudStatus(text, cls){
+  const badge = document.getElementById('syncBadge');
+  const note = document.getElementById('cloudStatus');
+  badge.textContent = text;
+  badge.className = 'sync-badge' + (cls ? ' ' + cls : '');
+  note.textContent = text;
+}
+function formatSbError(err){
+  if (!err) return '未知错误';
+  return [err.message, err.code ? '(' + err.code + ')' : '', err.hint || ''].filter(Boolean).join(' ');
 }
 
-function handleAuthSubmit(){
+async function findSaveByEmail(email){
+  const { data, error } = await sb.from('game_saves')
+    .select('*')
+    .eq('email', email)
+    .limit(1);
+  if (error) throw error;
+  return (data && data[0]) ? data[0] : null;
+}
+
+async function isNickTakenCloud(nick, selfEmail){
+  const n = nick.trim();
+  if (RESERVED_NICKS.some(x => x.toLowerCase() === n.toLowerCase())) return true;
+  const { data, error } = await sb.from('game_saves')
+    .select('email,nickname')
+    .eq('nickname', n)
+    .limit(5);
+  if (error) throw error;
+  return (data || []).some(r => (r.email || '').toLowerCase() !== (selfEmail || '').toLowerCase());
+}
+
+let saveTimer = null;
+function scheduleCloudSave(){
+  if (!cloudReady || !currentEmail) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveToCloud().catch(err => {
+      console.error('云端保存失败', err);
+      setCloudStatus('⚠️ 同步失败', 'err');
+    });
+  }, 200);
+}
+
+async function saveToCloud(){
+  if (!cloudReady || !currentEmail) return;
+  const now = Date.now();
+  const payload = {
+    email: currentEmail,
+    uid: currentEmail,
+    nickname: currentNickname ? currentNickname.trim() : null,
+    pwd_hash: currentPwdHash || '',
+    diamonds: state.diamonds,
+    power: state.power,
+    pulls: state.pulls,
+    inventory: state.inventory,
+    friends: FRIENDS,
+    last_sign_in_date: state.lastSignInDate || '',
+    updated_at: now
+  };
+
+  setCloudStatus('⏳ 同步中...');
+  const { data, error } = await sb.from('game_saves')
+    .upsert(payload, { onConflict: 'email' })
+    .select();
+
+  if (error) throw error;
+  const row = data && data[0];
+  lastCloudUpdatedAt = (row && row.updated_at) ? row.updated_at : now;
+  setCloudStatus('☁️ 已同步', 'ok');
+  document.getElementById('sandboxBanner').classList.remove('show');
+}
+
+let pulling = false;
+async function pullFromCloud(force = false){
+  if (!cloudReady || !currentEmail || busy || pulling) return;
+  pulling = true;
+  try{
+    const doc = await findSaveByEmail(currentEmail);
+    if (!doc){ pulling = false; return; }
+    const remoteTs = Number(doc.updated_at || 0);
+    if (force || remoteTs > lastCloudUpdatedAt){
+      lastCloudUpdatedAt = remoteTs;
+      applyCloudDoc(doc);
+      setCloudStatus('☁️ 已同步最新', 'ok');
+    }
+  }catch(e){
+    console.warn('拉取云端失败', e);
+    setCloudStatus('⚠️ 拉取失败', 'err');
+  }finally{
+    pulling = false;
+  }
+}
+
+function applyCloudDoc(doc){
+  if (!doc) return;
+  if (typeof doc.diamonds === 'number') state.diamonds = doc.diamonds;
+  if (typeof doc.power === 'number') state.power = doc.power;
+  if (typeof doc.pulls === 'number') state.pulls = doc.pulls;
+  if (Array.isArray(doc.inventory)){
+    state.inventory = doc.inventory.filter(c => c && findChar(c.id));
+  }
+  if (Array.isArray(doc.friends) && doc.friends.length){
+    FRIENDS = doc.friends.map(f => ({
+      ...f,
+      inventory: (Array.isArray(f.inventory) ? f.inventory : []).filter(c => c && findChar(c.id))
+    }));
+  }
+  state.lastSignInDate = doc.last_sign_in_date || '';
+  if (doc.nickname) currentNickname = doc.nickname;
+  recalcPower();
+  updateHUD();
+  updateSigninUI();
+  renderDex();
+  renderFriendList();
+  renderRank();
+}
+
+async function manualSync(){
+  if (!currentEmail) return toast('请先登录');
+  try{
+    await saveToCloud();
+    await pullFromCloud(true);
+    toast('已与云端同步');
+  }catch(e){
+    toast('同步失败：' + formatSbError(e));
+  }
+}
+
+/* =========================================================
+   4. 登录/注册
+   ========================================================= */
+async function handleAuthSubmit(){
+  const btn = document.getElementById('authSubmitBtn');
   const email = document.getElementById('emailInput').value.trim().toLowerCase();
   const password = document.getElementById('passwordInput').value;
 
   if (!isValidEmail(email)) return setAuthHint('请输入正确的邮箱格式', 'err');
   if (!password || password.length < 6) return setAuthHint('密码至少需要 6 位', 'err');
+  if (!cloudReady) return setAuthHint('Supabase 未初始化，请检查网络/SDK', 'err');
+
+  btn.disabled = true;
+  btn.textContent = '连接云端中...';
+  setAuthHint('正在查询账号...', '');
 
   const pwdHash = simpleHash(password);
-  const existing = usersDB[email];
 
-  if (existing){
-    if (existing.pwdHash !== pwdHash){
+  try{
+    let doc = await findSaveByEmail(email);
+
+    if (!doc){
+      const initFriends = seedFriends();
+      const now = Date.now();
+      const insertPayload = {
+        email,
+        uid: email,
+        nickname: null,
+        pwd_hash: pwdHash,
+        diamonds: 10000,
+        power: 0,
+        pulls: 0,
+        inventory: [],
+        friends: initFriends,
+        last_sign_in_date: '',
+        created_at: now,
+        updated_at: now
+      };
+
+      const { data, error } = await sb.from('game_saves').insert(insertPayload).select();
+      if (error){
+        if (error.code === '23505'){
+          doc = await findSaveByEmail(email);
+        } else {
+          throw error;
+        }
+      } else {
+        doc = data && data[0];
+      }
+    }
+
+    if (!doc) throw new Error('创建账号失败');
+
+    if (!doc.pwd_hash){
+      doc.pwd_hash = pwdHash;
+      await sb.from('game_saves').update({ pwd_hash: pwdHash }).eq('email', email);
+    } else if (doc.pwd_hash !== pwdHash){
       return setAuthHint('密码错误，请检查后重试', 'err');
     }
+
     currentEmail = email;
+    currentPwdHash = doc.pwd_hash;
+    currentNickname = doc.nickname || '';
+    lastCloudUpdatedAt = Number(doc.updated_at || 0);
     safeStorage.setItem(SESSION_KEY, email);
+
     document.getElementById('authOverlay').classList.add('hidden');
 
-    if (!existing.nickname){
+    if (!currentNickname){
       openNickModal('');
     } else {
-      enterGame();
-      toast('欢迎回来，' + existing.nickname);
+      await enterGameFromCloud(doc);
+      toast('欢迎回来，' + currentNickname);
     }
-  } else {
-    // 自动注册
-    usersDB[email] = createNewUser(email, pwdHash);
-    saveUsersDB();
-
-    currentEmail = email;
-    safeStorage.setItem(SESSION_KEY, email);
-    document.getElementById('authOverlay').classList.add('hidden');
-
-    openNickModal('');
-    setAuthHint('注册成功，请设置昵称', 'ok');
+    setAuthHint('登录成功', 'ok');
+  }catch(err){
+    console.error('登录异常', err);
+    setAuthHint('云端连接失败：' + formatSbError(err), 'err');
+    document.getElementById('sandboxBanner').classList.add('show');
+    setCloudStatus('⚠️ 云端不可用', 'err');
+  }finally{
+    btn.disabled = false;
+    btn.textContent = '登录 / 注册';
   }
 }
 
@@ -553,56 +779,71 @@ function openNickModal(prefill){
   const desc = document.getElementById('nickEmailDesc');
   input.value = prefill || '';
   err.textContent = '';
-  desc.textContent = `当前邮箱：${maskEmail(pendingNickEmail)} · 首次登录需设置唯一昵称（2~12 字符）`;
+  desc.textContent = `当前邮箱：${maskEmail(currentEmail)} · 首次登录需设置唯一昵称（2~12 字符）`;
   overlay.classList.add('show');
   setTimeout(() => { try{ input.focus(); }catch(e){} }, 80);
 }
 
-function isNickTaken(nick, selfEmail){
-  const n = nick.trim().toLowerCase();
-  if (RESERVED_NICKS.some(x => x.toLowerCase() === n)) return true;
-  return Object.keys(usersDB).some(em => {
-    if (em === selfEmail) return false;
-    const u = usersDB[em];
-    return u && u.nickname && u.nickname.trim().toLowerCase() === n;
-  });
-}
-
-function confirmNickname(){
+async function confirmNickname(){
   const nick = document.getElementById('nickInput').value.trim();
   const err = document.getElementById('nickError');
-  if (!pendingNickEmail) return err.textContent = '账号状态失效，请退出后重新登录';
   if (nick.length < 2 || nick.length > 12) return err.textContent = '昵称长度需为 2~12 个字符';
-  if (isNickTaken(nick, pendingNickEmail)) return err.textContent = '该昵称已被使用，请换一个';
 
-  const user = usersDB[pendingNickEmail];
-  if (!user) return err.textContent = '账号不存在';
-  user.nickname = nick;
-  saveUsersDB();
+  err.textContent = '检查昵称中...';
+  try{
+    const taken = await isNickTakenCloud(nick, pendingNickEmail);
+    if (taken){
+      err.textContent = '该昵称已被使用，请换一个';
+      return;
+    }
 
-  document.getElementById('nickOverlay').classList.remove('show');
-  enterGame();
-  toast('🎉 欢迎，' + nick);
+    const now = Date.now();
+    const { data, error } = await sb.from('game_saves')
+      .update({ nickname: nick, updated_at: now })
+      .eq('email', currentEmail)
+      .select();
+
+    if (error){
+      if (error.code === '23505'){
+        err.textContent = '该昵称已被使用，请换一个';
+        return;
+      }
+      throw error;
+    }
+
+    currentNickname = nick;
+    lastCloudUpdatedAt = (data && data[0] && data[0].updated_at) ? data[0].updated_at : now;
+    document.getElementById('nickOverlay').classList.remove('show');
+
+    await enterGameFromCloud(data && data[0] ? data[0] : await findSaveByEmail(currentEmail));
+    toast('🎉 欢迎，' + nick);
+  }catch(e){
+    console.error('设置昵称失败', e);
+    err.textContent = '设置失败：' + formatSbError(e);
+  }
 }
 
 function logout(){
   safeStorage.removeItem(SESSION_KEY);
   currentEmail = null;
+  currentNickname = '';
+  currentPwdHash = '';
   pendingNickEmail = null;
+  lastCloudUpdatedAt = 0;
   document.getElementById('emailInput').value = '';
   document.getElementById('passwordInput').value = '';
-  setAuthHint('新邮箱会自动注册，老邮箱直接登录');
+  setAuthHint('首次使用会自动注册；已有账号直接登录');
   document.getElementById('authOverlay').classList.remove('hidden');
 }
 
 /* =========================================================
-   4. 游戏状态：按账号读写
+   5. 游戏状态
    ========================================================= */
 const INIT_DIA = 10000, MAX_DIA = 99999, COST_1 = 100, COST_10 = 900;
-let state = { diamonds: INIT_DIA, power: 0, inventory: [], pulls: 0 };
+let state = { diamonds: INIT_DIA, power: 0, inventory: [], pulls: 0, lastSignInDate: '' };
 let FRIENDS = [];
 let tradeState = { friendId:null, theirUid:null, myUid:null };
-let lastRegen = Date.now(), busy = false, LEADERBOARD = null, uidSeq = 1;
+let busy = false, LEADERBOARD = null, uidSeq = 1;
 
 function genUid(){ return 'c' + Date.now().toString(36) + (uidSeq++).toString(36) + Math.random().toString(36).slice(2,6); }
 function fmt(n){ return Math.floor(n).toLocaleString('en-US'); }
@@ -621,42 +862,87 @@ function buildInst(cid){
   if (!ch) return null;
   return { uid: genUid(), id: cid, power: Math.round(ch.base * (0.95 + Math.random()*0.1)) };
 }
+function seedFriends(){
+  return FRIEND_SEED.map(f => ({
+    id:f.id, name:f.name, avatar:f.avatar, online:f.online,
+    inventory: f.cards.map(buildInst).filter(Boolean)
+  }));
+}
 
-function loadUserGameData(email){
-  const user = usersDB[email];
-  if (!user) return;
-  state.diamonds = typeof user.diamonds === 'number' ? user.diamonds : INIT_DIA;
-  state.pulls = user.pulls || 0;
-  state.inventory = (Array.isArray(user.inventory) ? user.inventory : []).filter(c => c && findChar(c.id));
+async function enterGameFromCloud(doc){
+  state.diamonds = (doc && typeof doc.diamonds === 'number') ? doc.diamonds : INIT_DIA;
+  state.pulls = (doc && doc.pulls) || 0;
+  state.inventory = (doc && Array.isArray(doc.inventory) ? doc.inventory : []).filter(c => c && findChar(c.id));
+  state.lastSignInDate = (doc && doc.last_sign_in_date) || '';
   recalcPower();
 
-  if (Array.isArray(user.friends) && user.friends.length){
-    FRIENDS = user.friends.map(f => ({
+  if (doc && Array.isArray(doc.friends) && doc.friends.length){
+    FRIENDS = doc.friends.map(f => ({
       ...f,
       inventory: (Array.isArray(f.inventory) ? f.inventory : []).filter(c => c && findChar(c.id))
     }));
   } else {
-    FRIENDS = FRIEND_SEED.map(f => ({
-      id:f.id, name:f.name, avatar:f.avatar, online:f.online,
-      inventory: f.cards.map(buildInst).filter(Boolean)
-    }));
-    saveUserGameData();
+    FRIENDS = seedFriends();
+    scheduleCloudSave();
+  }
+
+  updateHUD();
+  updateSigninUI();
+  initBanner();
+  renderDex();
+  renderFriendList();
+  renderRank();
+
+  document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === 'gacha'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-gacha').classList.add('active');
+  document.getElementById('sandboxBanner').classList.remove('show');
+}
+
+/* 每日签到 */
+function updateSigninUI(){
+  const btn = document.getElementById('signinBtn');
+  const sub = document.getElementById('signinSub');
+  if (!btn || !sub) return;
+  const today = getTodayStr();
+  if (!currentEmail){
+    btn.disabled = true;
+    btn.textContent = '请先登录';
+    sub.textContent = '登录后可每日签到领取 100 💎';
+    return;
+  }
+  if (state.lastSignInDate === today){
+    btn.disabled = true;
+    btn.textContent = '今日已签到';
+    sub.textContent = `今天（${today}）已领取 100 💎，明天再来`;
+  } else {
+    btn.disabled = false;
+    btn.textContent = '签到 +100 💎';
+    sub.textContent = '每天可领取 100 💎，跨设备同步';
   }
 }
 
-function saveUserGameData(){
-  if (!currentEmail || !usersDB[currentEmail]) return;
-  const user = usersDB[currentEmail];
-  user.diamonds = state.diamonds;
-  user.power = state.power;
-  user.pulls = state.pulls;
-  user.inventory = state.inventory;
-  user.friends = FRIENDS;
-  saveUsersDB();
+async function doDailySignIn(){
+  if (!currentEmail) return toast('请先登录');
+  const today = getTodayStr();
+  if (state.lastSignInDate === today) return toast('今日已签到');
+
+  state.diamonds = Math.min(MAX_DIA, state.diamonds + 100);
+  state.lastSignInDate = today;
+  updateHUD();
+  updateSigninUI();
+  toast('📅 签到成功，获得 100 💎');
+
+  try{
+    await saveToCloud();
+  }catch(e){
+    console.error('签到同步失败', e);
+    setCloudStatus('⚠️ 签到同步失败', 'err');
+  }
 }
 
 /* =========================================================
-   5. 抽卡与渲染
+   6. 抽卡与界面
    ========================================================= */
 function rollRarity(){
   const r = Math.random() * 100; let acc = 0;
@@ -683,16 +969,14 @@ function createCardEl(card, opt){
   opt = opt || {};
   const el = document.createElement('div');
   el.className = 'card r-' + card.rarity + (opt.locked ? ' locked' : '');
-  const inner = document.createElement('div');
-  inner.className = 'card-inner';
+  const inner = document.createElement('div'); inner.className = 'card-inner';
 
-  const front = document.createElement('div');
-  front.className = 'card-face front';
+  const front = document.createElement('div'); front.className = 'card-face front';
   front.innerHTML =
-    '<div class="card-img-wrap">' + (opt.locked ? '<div class="card-placeholder">❓</div>' : '<img class="card-img" alt="' + card.name + '">') + '</div>' +
+    '<div class="card-img-wrap">' + (opt.locked ? '<div class="card-placeholder">❓</div>' : '<img class="card-img" alt="' + escapeHtml(card.name) + '">') + '</div>' +
     '<div class="card-badge">' + card.rarity + '</div>' +
     '<div class="flip-hint">↻</div>' +
-    '<div class="card-foot"><div class="card-name">' + (opt.locked ? '???' : card.name) + '</div>' +
+    '<div class="card-foot"><div class="card-name">' + (opt.locked ? '???' : escapeHtml(card.name)) + '</div>' +
     '<div class="card-power">⚔ ' + fmt(card.power) + '</div></div>';
   if (!opt.locked) attachImageFallback(front.querySelector('.card-img'), card);
 
@@ -701,7 +985,7 @@ function createCardEl(card, opt){
   if (opt.locked){
     back.innerHTML = '<span class="back-rar">' + card.rarity + '</span><div class="back-name">未获得</div><div class="back-work">通过召唤或好友交换解锁</div><div class="back-desc">该角色的卡面与详细介绍将在获得后显示。</div><div class="back-power">⚔ ???</div>';
   } else {
-    back.innerHTML = '<span class="back-rar">' + card.rarity + '</span><div class="back-name">' + card.name + '</div><div class="back-work">《' + card.work + '》</div><div class="back-line"></div><div class="back-desc">CV：' + card.cv + '<br>' + card.desc + '</div><div class="back-power">⚔ ' + fmt(card.power) + '</div>';
+    back.innerHTML = '<span class="back-rar">' + card.rarity + '</span><div class="back-name">' + escapeHtml(card.name) + '</div><div class="back-work">《' + escapeHtml(card.work) + '》</div><div class="back-line"></div><div class="back-desc">CV：' + escapeHtml(card.cv) + '<br>' + escapeHtml(card.desc) + '</div><div class="back-power">⚔ ' + fmt(card.power) + '</div>';
   }
 
   inner.appendChild(front); inner.appendChild(back); el.appendChild(inner);
@@ -779,7 +1063,14 @@ async function doPull(n){
     if (countOwned(c.id) === 0 && !newIds.has(c.id)) newIds.add(c.id);
     state.inventory.push({ uid: genUid(), id: c.id, power: c.power });
   });
-  state.pulls += n; recalcPower(); saveUserGameData(); updateHUD();
+  state.pulls += n; recalcPower(); updateHUD();
+
+  try{
+    await saveToCloud();
+  }catch(e){
+    console.error('抽卡后云同步失败', e);
+    setCloudStatus('⚠️ 同步失败', 'err');
+  }
 
   const grid = document.getElementById('resultGrid');
   grid.innerHTML = ''; grid.className = 'result-grid ' + (results.length === 1 ? 'single' : 'multi');
@@ -796,27 +1087,10 @@ async function doPull(n){
 function updateHUD(){
   document.getElementById('hudPower').textContent = fmt(state.power);
   document.getElementById('hudDiamond').textContent = fmt(state.diamonds);
-  const u = currentEmail ? usersDB[currentEmail] : null;
-  const nick = (u && u.nickname) ? u.nickname : '未登录';
-  document.getElementById('hudNick').textContent = nick;
+  document.getElementById('hudNick').textContent = currentNickname || '未登录';
   document.getElementById('rateUser').textContent = currentEmail
-    ? (nick + '（' + maskEmail(currentEmail) + '）')
+    ? (currentNickname || '未设置昵称') + '（' + maskEmail(currentEmail) + '）'
     : '未登录';
-  document.getElementById('storageMode').textContent = storageAvailable
-    ? 'localStorage 本地持久化（按账号保存）'
-    : '内存临时存储（当前为沙盒预览，刷新会重置）';
-}
-
-function regenTick(){
-  if (!currentEmail) return;
-  const now = Date.now(), dt = (now - lastRegen) / 1000;
-  if (dt >= 1){
-    const gain = Math.floor(dt * 5);
-    if (gain > 0){
-      lastRegen = now;
-      state.diamonds = Math.min(MAX_DIA, state.diamonds + gain);
-    }
-  }
 }
 
 function renderDex(){
@@ -845,7 +1119,7 @@ function renderFriendList(){
     const row = document.createElement('div'); row.className = 'friend-row';
     const av = document.createElement('div'); av.className = 'friend-avatar'; av.textContent = f.avatar;
     const info = document.createElement('div'); info.className = 'friend-info';
-    info.innerHTML = '<div class="friend-name">' + f.name + (f.online ? ' 🟢' : '') + '</div><div class="friend-sub">持有 ' + f.inventory.length + ' 张 · 最高 ' + bestRarity(f) + '</div>';
+    info.innerHTML = '<div class="friend-name">' + escapeHtml(f.name) + (f.online ? ' 🟢' : '') + '</div><div class="friend-sub">持有 ' + f.inventory.length + ' 张 · 最高 ' + bestRarity(f) + '</div>';
     const btn = document.createElement('button'); btn.className = 'friend-btn'; btn.textContent = '交换'; btn.disabled = f.inventory.length === 0; btn.onclick = () => openTrade(f.id);
     row.appendChild(av); row.appendChild(info); row.appendChild(btn); wrap.appendChild(row);
   });
@@ -860,7 +1134,7 @@ function addRandomFriend(){
   const inv = [];
   for (let i = 0; i < 3 + Math.floor(Math.random()*3); i++){ const c = makeCard(); inv.push({ uid: genUid(), id: c.id, power: c.power }); }
   FRIENDS.push({ id:'f'+genUid(), name, avatar:RANDOM_AVATARS[Math.floor(Math.random()*RANDOM_AVATARS.length)], online: Math.random() > 0.3, inventory: inv });
-  saveUserGameData(); renderFriendList(); toast('🎉 已添加好友「' + name + '」');
+  scheduleCloudSave(); renderFriendList(); toast('🎉 已添加好友「' + name + '」');
 }
 
 function openTrade(fid){
@@ -875,7 +1149,7 @@ function closeTrade(){ document.getElementById('tradeOverlay').classList.remove(
 function miniTradeCard(ch, uid, selected, onClick){
   const el = document.createElement('div');
   el.className = 'trade-card r-' + ch.rarity + (selected ? ' selected' : '');
-  el.innerHTML = '<div class="tc-badge">' + ch.rarity + '</div><img alt="' + ch.name + '"><div class="tc-name">' + ch.name + '</div>';
+  el.innerHTML = '<div class="tc-badge">' + ch.rarity + '</div><img alt="' + escapeHtml(ch.name) + '"><div class="tc-name">' + escapeHtml(ch.name) + '</div>';
   attachImageFallback(el.querySelector('img'), ch);
   el.onclick = onClick;
   return el;
@@ -920,7 +1194,7 @@ function computeTrade(){
 function updateTradePreview(){
   const el = document.getElementById('tradePreview'), btn = document.getElementById('tradeConfirm'), t = computeTrade();
   if (!t){ el.innerHTML = '请从双方各选择一张卡牌'; btn.disabled = true; return; }
-  el.innerHTML = '<div><b>' + t.myCh.name + ' (' + t.myCh.rarity + ')</b> ⇄ <b>' + t.theirCh.name + ' (' + t.theirCh.rarity + ')</b></div>' +
+  el.innerHTML = '<div><b>' + escapeHtml(t.myCh.name) + ' (' + t.myCh.rarity + ')</b> ⇄ <b>' + escapeHtml(t.theirCh.name) + ' (' + t.theirCh.rarity + ')</b></div>' +
     (t.fee > 0 ? '<div>低换高需补 <b>💎 ' + fmt(t.fee) + '</b>' + (t.fee > state.diamonds ? '（钻石不足）' : '') + '</div>' : '<div style="color:#2ea86f">无需补钻石</div>');
   btn.disabled = t.fee > state.diamonds;
 }
@@ -932,7 +1206,8 @@ function doTrade(){
   state.inventory = state.inventory.filter(c => c.uid !== t.myInst.uid); f.inventory.push(t.myInst);
   f.inventory = f.inventory.filter(c => c.uid !== t.theirInst.uid); state.inventory.push(t.theirInst);
 
-  recalcPower(); saveUserGameData(); updateHUD(); closeTrade(); renderDex(); renderFriendList(); renderRank();
+  recalcPower(); updateHUD(); closeTrade(); renderDex(); renderFriendList(); renderRank();
+  scheduleCloudSave();
   toast('🎉 交换成功：获得「' + t.theirCh.name + '」' + (t.fee > 0 ? '，消耗 💎 ' + fmt(t.fee) : ''));
 }
 
@@ -954,8 +1229,7 @@ function getLeaderboard(){
   return list;
 }
 function renderRank(){
-  const u = currentEmail ? usersDB[currentEmail] : null;
-  const myName = (u && u.nickname) ? (u.nickname + '（我）') : '我（冒险者）';
+  const myName = currentNickname ? (currentNickname + '（我）') : '我（冒险者）';
   const list = getLeaderboard().concat([{ name: myName, power: state.power, avatar:'🌟', me:true }])
     .sort((a,b)=>b.power-a.power).slice(0,100);
   const wrap = document.getElementById('rankList'); wrap.innerHTML = '';
@@ -965,13 +1239,13 @@ function renderRank(){
     if (i===0) cls += ' top1'; else if (i===1) cls += ' top2'; else if (i===2) cls += ' top3';
     if (p.me) cls += ' me';
     row.className = cls;
-    row.innerHTML = '<div class="rank-no">' + (i+1) + '</div><div class="rank-avatar">' + p.avatar + '</div><div class="rank-name">' + p.name + '</div><div class="rank-power">⚔ ' + fmt(p.power) + '</div>';
+    row.innerHTML = '<div class="rank-no">' + (i+1) + '</div><div class="rank-avatar">' + p.avatar + '</div><div class="rank-name">' + escapeHtml(p.name) + '</div><div class="rank-power">⚔ ' + fmt(p.power) + '</div>';
     wrap.appendChild(row);
   });
 }
 
 /* =========================================================
-   6. 启动与事件
+   7. 启动与绑定
    ========================================================= */
 let toastTimer = null;
 function toast(msg){
@@ -980,7 +1254,7 @@ function toast(msg){
   t.textContent = msg;
   requestAnimationFrame(() => t.classList.add('show'));
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
 }
 
 function initBanner(){
@@ -993,26 +1267,14 @@ function initBanner(){
   });
 }
 
-function enterGame(){
-  if (!currentEmail) return;
-  loadUserGameData(currentEmail);
-  lastRegen = Date.now();
-  updateHUD();
-  initBanner();
-  renderDex();
-  renderFriendList();
-  renderRank();
-  document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === 'gacha'));
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.getElementById('panel-gacha').classList.add('active');
-}
-
 function bind(){
   document.getElementById('authSubmitBtn').addEventListener('click', handleAuthSubmit);
   document.getElementById('passwordInput').addEventListener('keydown', e => { if (e.key === 'Enter') handleAuthSubmit(); });
   document.getElementById('nickConfirmBtn').addEventListener('click', confirmNickname);
   document.getElementById('nickInput').addEventListener('keydown', e => { if (e.key === 'Enter') confirmNickname(); });
   document.getElementById('logoutBtn').addEventListener('click', logout);
+  document.getElementById('syncBadge').addEventListener('click', manualSync);
+  document.getElementById('signinBtn').addEventListener('click', doDailySignIn);
 
   document.getElementById('pull1').addEventListener('click', () => doPull(1));
   document.getElementById('pull10').addEventListener('click', () => doPull(10));
@@ -1033,27 +1295,55 @@ function bind(){
       if (tab === 'dex') renderDex();
       if (tab === 'friend') renderFriendList();
       if (tab === 'rank') renderRank();
+      if (currentEmail) pullFromCloud(false);
     });
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && currentEmail) pullFromCloud(false);
+  });
+  window.addEventListener('focus', () => {
+    if (currentEmail) pullFromCloud(false);
   });
 }
 
-function init(){
-  loadUsersDB();
+async function init(){
+  initSupabase();
   bind();
   initBanner();
   updateHUD();
+  updateSigninUI();
 
-  const sessionEmail = safeStorage.getItem(SESSION_KEY);
-  if (sessionEmail && usersDB[sessionEmail]){
-    currentEmail = sessionEmail;
-    document.getElementById('authOverlay').classList.add('hidden');
-    if (!usersDB[sessionEmail].nickname) openNickModal('');
-    else enterGame();
+  if (!cloudReady){
+    setCloudStatus('⚠️ 云端未初始化', 'err');
+    document.getElementById('sandboxBanner').classList.add('show');
+  } else {
+    setCloudStatus('☁️ 云端就绪', 'ok');
   }
 
+  const savedEmail = safeStorage.getItem(SESSION_KEY);
+  if (savedEmail && cloudReady){
+    try{
+      const doc = await findSaveByEmail(savedEmail);
+      if (doc){
+        currentEmail = savedEmail;
+        currentPwdHash = doc.pwd_hash || '';
+        currentNickname = doc.nickname || '';
+        lastCloudUpdatedAt = Number(doc.updated_at || 0);
+        document.getElementById('authOverlay').classList.add('hidden');
+        if (!currentNickname) openNickModal('');
+        else await enterGameFromCloud(doc);
+      }
+    }catch(e){
+      console.warn('自动登录失败', e);
+      setCloudStatus('⚠️ 自动登录失败', 'err');
+    }
+  }
+
+  // 已移除每秒自动加钻；仅定时拉取云端
   setInterval(() => {
-    if (currentEmail){ regenTick(); updateHUD(); }
-  }, 1000);
+    if (currentEmail && !document.hidden) pullFromCloud(false);
+  }, 6000);
 }
 init();
 </script>
