@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>星海召唤 · Supabase 跨设备同步版</title>
+<title>ACG抽卡 · 图一乐</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
@@ -48,8 +48,9 @@ body{
 .logout-btn{border:1px solid var(--border);background:#fff;color:var(--muted);font-family:inherit;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;cursor:pointer}
 
 .tabbar{display:flex;gap:6px;padding:10px 14px;background:rgba(255,255,255,.88);border-bottom:1px solid var(--border);position:sticky;top:58px;z-index:19;backdrop-filter:blur(12px)}
-.tabbar button{flex:1;border:1px solid transparent;background:transparent;color:var(--muted);font-family:inherit;font-size:13px;font-weight:800;padding:9px 6px;border-radius:12px;cursor:pointer;transition:.2s}
+.tabbar button{flex:1;border:1px solid transparent;background:transparent;color:var(--muted);font-family:inherit;font-size:13px;font-weight:800;padding:9px 6px;border-radius:12px;cursor:pointer;transition:.2s;white-space:nowrap}
 .tabbar button.active{color:var(--white);background:linear-gradient(135deg,var(--blue),var(--pink));box-shadow:0 6px 16px rgba(255,110,184,.28)}
+.notif-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;font-weight:900;margin-left:4px;vertical-align:middle}
 
 .content{flex:1;padding:16px 16px 90px;position:relative}
 .panel{display:none} .panel.active{display:block}
@@ -61,23 +62,11 @@ body{
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 .b-pill img{width:100%;height:100%;object-fit:cover;display:block}
 
-/* 每日签到 */
-.signin-box{
-  margin-bottom:14px;padding:12px 14px;border-radius:16px;
-  background:linear-gradient(135deg,#fff7fb,#eef7ff);
-  border:1px solid var(--border);
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  box-shadow:0 6px 18px rgba(59,158,255,.08);
-}
+.signin-box{margin-bottom:14px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#fff7fb,#eef7ff);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 18px rgba(59,158,255,.08)}
 .signin-info{display:flex;flex-direction:column;gap:2px;min-width:0}
 .signin-title{font-size:13px;font-weight:900;color:var(--ink)}
 .signin-sub{font-size:11px;color:var(--muted)}
-.signin-btn{
-  border:none;border-radius:999px;padding:9px 16px;cursor:pointer;
-  font-family:inherit;font-size:12px;font-weight:900;color:#fff;
-  background:linear-gradient(135deg,var(--pink),var(--pink-deep));
-  box-shadow:0 6px 14px rgba(255,110,184,.3);white-space:nowrap;
-}
+.signin-btn{border:none;border-radius:999px;padding:9px 16px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--pink),var(--pink-deep));box-shadow:0 6px 14px rgba(255,110,184,.3);white-space:nowrap}
 .signin-btn:disabled{opacity:.55;background:#cbd5e1;box-shadow:none;cursor:default}
 
 .pull-area{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -113,17 +102,12 @@ body{
 .card-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--muted);background:linear-gradient(135deg,#e8f3ff,#fff0f8)}
 .card-placeholder svg{width:88%;height:auto;display:block}
 
-.card-face.back{
-  transform:rotateY(180deg) translateZ(1px);background:linear-gradient(160deg,#ffffff,#f4f9ff 60%,#fff0f8);
-  border-color:var(--rc);padding:clamp(7px,4.6cqw,13px);display:flex;flex-direction:column;gap:clamp(3px,1.6cqw,6px);
-  overflow-y:auto;overflow-x:hidden;justify-content:flex-start;align-items:stretch;
-  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--rc) transparent;user-select:text;
-}
+.card-face.back{transform:rotateY(180deg) translateZ(1px);background:linear-gradient(160deg,#ffffff,#f4f9ff 60%,#fff0f8);border-color:var(--rc);padding:clamp(7px,4.6cqw,13px);display:flex;flex-direction:column;gap:clamp(3px,1.6cqw,6px);overflow-y:auto;overflow-x:hidden;justify-content:flex-start;align-items:stretch;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--rc) transparent;user-select:text}
 .back-rar{align-self:flex-end;font-size:clamp(8px,3.4cqw,11px);font-weight:900;color:#fff;background:var(--rc);padding:1.5px 6px;border-radius:5px}
 .back-name{font-size:clamp(12px,6cqw,16px);font-weight:900;color:var(--ink);line-height:1.25;word-break:break-word}
 .back-work{font-size:clamp(10px,4.4cqw,12.5px);font-weight:800;color:var(--pink-deep);line-height:1.35;word-break:break-word}
 .back-line{height:2px;width:100%;background:var(--rc-soft);border-radius:2px;margin:1px 0}
-.back-desc{font-size:clamp(10px,4.2cqw,12px);line-height:1.55;color:var(--muted);word-break:break-word;white-space:normal}
+.back-desc{font-size:clamp(10px,4.2cqw,12px);line-height:1.55;color:var(--muted);word-break:break-word;white-space:pre-wrap}
 .back-power{font-size:clamp(11px,4.6cqw,14px);font-weight:900;color:var(--blue-deep);border-top:1px solid var(--border);padding-top:5px;margin-top:2px;background:rgba(255,255,255,.75);position:sticky;bottom:-6px}
 .back-scroll-hint{position:sticky;bottom:-6px;align-self:flex-end;margin:0 -4px -4px;padding:2px 6px;font-size:9px;font-weight:800;color:var(--blue-deep);background:linear-gradient(0deg,rgba(255,255,255,.98),rgba(255,255,255,.85) 70%,transparent);border-radius:6px;pointer-events:none}
 
@@ -157,24 +141,48 @@ body{
 @keyframes cardIn{0%{opacity:0;transform:translateY(24px) scale(.82)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .btn-main{border:none;border-radius:999px;padding:12px 46px;cursor:pointer;font-family:inherit;font-size:15px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--blue),var(--pink));box-shadow:0 10px 24px rgba(255,110,184,.35)}
 
-.friend-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.friend-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px}
 .friend-head-title{font-size:16px;font-weight:900}
 .btn-small{border:none;border-radius:999px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--blue),var(--pink))}
+.friend-search-box{display:flex;gap:8px;margin-bottom:12px}
+.friend-search-box input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#fff;font-family:inherit;font-size:13px;outline:none;color:var(--ink)}
 .friend-list,.rank-list{display:flex;flex-direction:column;gap:10px}
 .friend-row,.rank-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--border);box-shadow:0 4px 12px rgba(59,158,255,.06)}
 .friend-avatar,.rank-avatar{width:40px;height:40px;border-radius:50%;flex:0 0 40px;display:flex;align-items:center;justify-content:center;font-size:18px;background:linear-gradient(135deg,var(--blue-soft),var(--pink-soft));border:1px solid var(--border)}
 .friend-info{flex:1;min-width:0}
-.friend-name{font-size:14px;font-weight:900}
-.friend-sub{font-size:11px;color:var(--muted);margin-top:2px}
-.friend-btn{border:none;border-radius:999px;padding:7px 14px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--pink),var(--pink-deep))}
+.friend-name{font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.friend-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.friend-btn{border:none;border-radius:999px;padding:7px 14px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--pink),var(--pink-deep));white-space:nowrap}
 .friend-btn:disabled{opacity:.4;cursor:not-allowed}
+.friend-del-btn{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.empty-tip{padding:22px 12px;text-align:center;color:var(--muted);font-size:13px;background:#fff;border:1px dashed var(--border);border-radius:14px}
 .rank-no{width:32px;text-align:center;font-weight:900;color:var(--muted)}
 .rank-row.top1{border-color:#ffb020;background:linear-gradient(90deg,#fff8e6,#fff)}
 .rank-row.top2{border-color:#9fc4ff;background:linear-gradient(90deg,#f0f7ff,#fff)}
 .rank-row.top3{border-color:#ffb3d9;background:linear-gradient(90deg,#fff0f8,#fff)}
 .rank-row.me{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
 .rank-name{flex:1;font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank-power{font-weight:900;color:var(--pink-deep);font-size:14px}
+.rank-power{font-weight:900;color:var(--pink-deep);font-size:14px;white-space:nowrap}
+.rank-me-divider{font-size:12px;color:var(--muted);text-align:center;margin:4px 0}
+
+.notif-box{margin-bottom:14px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--border);box-shadow:0 6px 18px rgba(59,158,255,.08)}
+.notif-head{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.notif-head-left{font-size:14px;font-weight:900;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.notif-head-actions{display:flex;align-items:center;gap:6px}
+.notif-box.collapsed .notif-list-wrap{display:none}
+.notif-list-wrap{margin-top:10px}
+.notif-meta{font-size:11px;color:var(--muted)}
+.notif-item{padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:#f8fbff;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}
+.notif-item.history{background:#fff;opacity:.88}
+.notif-text{font-size:13px;line-height:1.5;color:var(--ink);word-break:break-word}
+.notif-actions{display:flex;gap:8px;flex-wrap:wrap}
+.notif-btn{border:none;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+.notif-btn.accept{color:#fff;background:linear-gradient(135deg,var(--blue),var(--pink))}
+.notif-btn.reject{color:var(--muted);background:#fff;border:1px solid var(--border)}
+.notif-empty{font-size:12px;color:var(--muted);padding:8px 2px}
+.notif-history-more{text-align:center;margin-top:8px}
+.rar-tag{font-size:10px;font-weight:900;padding:1px 5px;border-radius:4px;color:#fff;margin:0 3px}
+.rar-R{background:#7c9cbf}.rar-SR{background:#5c8dff}.rar-SSR{background:#ff6eb8}.rar-UR{background:#ff4fa8}
 
 .trade-overlay{position:fixed;inset:0;z-index:600;display:none;background:rgba(255,255,255,.96);backdrop-filter:blur(10px)}
 .trade-overlay.show{display:block}
@@ -183,15 +191,18 @@ body{
 .trade-close{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:15px}
 .trade-body{flex:1;overflow-y:auto;padding:14px 0}
 .trade-label{font-size:13px;font-weight:900;margin:10px 0 8px}
-.trade-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
-.trade-card{position:relative;width:100%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid var(--rc);background:#fff;cursor:pointer}
+.trade-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
+.trade-card{position:relative;width:100%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid var(--rc);background:#fff;cursor:pointer;user-select:none}
 .trade-card.r-R{--rc:#7c9cbf}.trade-card.r-SR{--rc:#5c8dff}.trade-card.r-SSR{--rc:#ff6eb8}.trade-card.r-UR{--rc:#ff4fa8}
 .trade-card.selected{outline:3px solid var(--blue);outline-offset:1px}
 .trade-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}
 .tc-badge{position:absolute;top:0;left:0;z-index:3;font-size:9px;font-weight:900;color:#fff;background:var(--rc);padding:1px 5px;border-bottom-right-radius:6px}
+.tc-count{position:absolute;top:0;right:0;z-index:5;font-size:10px;font-weight:900;color:#08101f;background:linear-gradient(160deg,#a8d4ff,#4da6ff);padding:1px 5px;border-bottom-left-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .tc-name{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:4px;font-size:9px;font-weight:800;color:#fff;text-align:center;background:linear-gradient(0deg,rgba(0,0,0,.72),transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trade-card.ur-locked{filter:grayscale(.85);cursor:not-allowed}
+.trade-card.ur-locked::after{content:'UR不可交换';position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.55);color:#fff;font-size:10px;font-weight:900;text-align:center;padding:2px}
 .trade-footer{border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:10px}
-.trade-preview{font-size:13px;text-align:center;color:var(--muted)}
+.trade-preview{font-size:13px;text-align:center;color:var(--muted);line-height:1.6}
 .trade-confirm{border:none;border-radius:999px;padding:13px;font-family:inherit;font-size:15px;font-weight:900;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--pink))}
 .trade-confirm:disabled{opacity:.35;cursor:not-allowed}
 
@@ -236,7 +247,7 @@ body{
 
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-card">
-    <div class="auth-title">星海召唤</div>
+    <div class="auth-title">ACG抽卡 · 图一乐</div>
     <div class="auth-sub">邮箱账号 · Supabase 跨设备同步</div>
     <div class="auth-field">
       <div class="auth-label">邮箱</div>
@@ -263,7 +274,7 @@ body{
 
 <div id="app">
   <header class="topbar">
-    <div class="brand">星海召唤 · EVA测试池</div>
+    <div class="brand">ACG抽卡 · 图一乐</div>
     <div class="hud-group">
       <div class="hud power">⚔ <span id="hudPower">0</span></div>
       <div class="hud dia">💎 <span id="hudDiamond">10000</span></div>
@@ -276,20 +287,20 @@ body{
   <nav class="tabbar">
     <button data-tab="gacha" class="active">召唤</button>
     <button data-tab="dex">图鉴</button>
-    <button data-tab="friend">好友交换</button>
+    <button data-tab="friend">好友交换<span id="notifBadge" class="notif-badge" style="display:none">0</span></button>
     <button data-tab="rank">战力排行</button>
   </nav>
 
   <main class="content">
     <div class="sandbox-banner" id="sandboxBanner">
-      ⚠️ 当前环境无法连接 Supabase（可能网络受限或密钥/RLS 配置问题），已降级为本地暂存。
+      ⚠️ 当前环境无法连接 Supabase 或卡池表读取失败，已回退本地默认卡池。
     </div>
 
     <section id="panel-gacha" class="panel active">
       <div class="banner">
         <div>
-          <h1>星海召唤</h1>
-          <p>Supabase 云端同步 · 每日签到领钻石</p>
+          <h1>ACG抽卡 · 图一乐</h1>
+          <p>卡池数据迁移自 Supabase cards 表</p>
         </div>
         <div class="banner-preview">
           <div class="b-pill" id="bannerPill1"></div>
@@ -298,7 +309,6 @@ body{
         </div>
       </div>
 
-      <!-- 每日签到 -->
       <div class="signin-box">
         <div class="signin-info">
           <div class="signin-title">📅 每日签到</div>
@@ -322,8 +332,8 @@ body{
       <div class="rate-note">
         <b>当前账号：</b><span id="rateUser">未登录</span><br>
         <b>云端状态：</b><span id="cloudStatus">检测中...</span><br>
-        <b>钻石获取：</b>已关闭每秒自动增加，改为每日签到 +100 💎。<br>
-        <b>同步说明：</b>右上角云端徽章可点击立即同步；每 6 秒自动拉取一次。
+        <b>卡池来源：</b><span id="cardsSource">加载中...</span><br>
+        <b>交换规则：</b>UR 卡牌不可交换；低换高差价转入接收方账户；好友与交换均需对方同意。
       </div>
     </section>
 
@@ -331,15 +341,39 @@ body{
 
     <section id="panel-friend" class="panel">
       <div class="friend-head">
-        <span class="friend-head-title">我的好友</span>
-        <button class="btn-small" id="addFriendBtn">+ 添加好友</button>
+        <span class="friend-head-title">我的好友（真实账号）</span>
+        <button class="btn-small" id="refreshFriendsBtn">刷新</button>
       </div>
+
+      <div class="notif-box" id="notifBox">
+        <div class="notif-head" id="notifHead">
+          <div class="notif-head-left">
+            <span>🔔 好友 / 交换通知</span>
+            <span class="notif-meta" id="notifHeadInfo"></span>
+          </div>
+          <div class="notif-head-actions">
+            <button class="friend-del-btn" id="refreshNotifBtn" type="button">刷新</button>
+            <button class="friend-del-btn" id="toggleNotifBtn" type="button">展开</button>
+          </div>
+        </div>
+        <div class="notif-list-wrap" id="notifListWrap">
+          <div id="notifList"><div class="notif-empty">暂无通知</div></div>
+        </div>
+      </div>
+
+      <div class="friend-search-box">
+        <input id="friendSearchInput" placeholder="输入对方唯一昵称搜索添加好友" maxlength="12">
+        <button class="btn-small" id="friendSearchBtn">搜索</button>
+      </div>
+      <div id="friendSearchResult" style="margin-bottom:12px;"></div>
+
       <div class="friend-list" id="friendList"></div>
     </section>
 
     <section id="panel-rank" class="panel">
       <div class="friend-head">
-        <span class="friend-head-title">战力排行榜 · TOP 100</span>
+        <span class="friend-head-title">真实战力排行榜 · TOP 100</span>
+        <button class="btn-small" id="refreshRankBtn">刷新</button>
       </div>
       <div class="rank-list" id="rankList"></div>
     </section>
@@ -362,25 +396,25 @@ body{
 <div class="trade-overlay" id="tradeOverlay">
   <div class="trade-panel">
     <div class="trade-head">
-      <span id="tradeTitle">交换卡牌</span>
+      <span id="tradeTitle">发起交换申请</span>
       <button class="trade-close" id="tradeClose">✕</button>
     </div>
     <div class="trade-body">
-      <div class="trade-label">TA 的卡牌 · 点击选择</div>
+      <div class="trade-label">TA 的卡牌 · 点击选择（UR 不可交换）</div>
       <div class="trade-grid" id="theirGrid"></div>
-      <div class="trade-label" style="margin-top:18px">我的卡牌 · 点击选择</div>
+      <div class="trade-label" style="margin-top:18px">我的卡牌 · 点击选择（UR 不可交换）</div>
       <div class="trade-grid" id="myGrid"></div>
     </div>
     <div class="trade-footer">
-      <div class="trade-preview" id="tradePreview">请从双方各选择一张卡牌</div>
-      <button class="trade-confirm" id="tradeConfirm" disabled>确认交换</button>
+      <div class="trade-preview" id="tradePreview">请从双方各选择一张非 UR 卡牌</div>
+      <button class="trade-confirm" id="tradeConfirm" disabled>发送交换申请</button>
     </div>
   </div>
 </div>
 
 <script>
 /* =========================================================
-   1. Supabase 初始化
+   1. Supabase
    ========================================================= */
 const SUPABASE_RAW_URL = 'https://yiqzivvrdtogphgpbkdg.supabase.co/rest/v1/';
 const SUPABASE_URL = SUPABASE_RAW_URL.replace(/\/rest\/v1\/?$/, '');
@@ -391,26 +425,33 @@ let cloudReady = false;
 
 function initSupabase(){
   try{
-    if (typeof supabase === 'undefined'){
-      console.warn('Supabase SDK 未加载');
-      return false;
-    }
+    if (typeof supabase === 'undefined') return false;
     sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false }
     });
     cloudReady = true;
     return true;
   }catch(e){
-    console.error('Supabase 初始化失败', e);
+    console.error('Supabase init failed', e);
     cloudReady = false;
     return false;
   }
 }
 
+function withTimeout(promise, ms = 10000){
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('请求超时，请检查网络')), ms);
+    Promise.resolve(promise).then(
+      v => { clearTimeout(timer); resolve(v); },
+      e => { clearTimeout(timer); reject(e); }
+    );
+  });
+}
+
 const memoryStore = {};
 let lsAvailable = false;
 try{
-  const k = '__sb_gacha_test__';
+  const k = '__sb_gacha_final__';
   localStorage.setItem(k, '1');
   localStorage.removeItem(k);
   lsAvailable = true;
@@ -430,10 +471,10 @@ const safeStorage = {
     delete memoryStore[k];
   }
 };
-const SESSION_KEY = 'sb_gacha_session_email_v1';
+const SESSION_KEY = 'sb_gacha_real_session_email_final';
 
 /* =========================================================
-   2. 卡池数据
+   2. 卡池
    ========================================================= */
 const CDN_BASE = 'https://cdn.jsdmirror.com/gh/imbbear/card-images@main/';
 function cdnUrl(p){ return CDN_BASE + p.split('/').map(encodeURIComponent).join('/'); }
@@ -443,48 +484,78 @@ const RARITY_WEIGHT = { R:58, SR:30, SSR:10, UR:2 };
 const RARITY_VALUE  = { R:100, SR:1000, SSR:3000, UR:8000 };
 const RARITY_COLOR  = { R:'#7c9cbf', SR:'#5c8dff', SSR:'#ff6eb8', UR:'#ff4fa8' };
 
-const CHARS = [
-  { id:'ur_asuka', name:'明日香 · 觉醒', work:'新世纪福音战士 EVA', cv:'宫村优子', rarity:'UR', base:3000,
-    imgs:[cdnUrl('gacha-assets/UR/MingRiXiang.gif'),cdnUrl('gacha-assets/SSR/mingrixiang.png')],
-    desc:'惣流/式波·明日香·兰格雷，EVA二号机驾驶员。傲娇而坚韧，在终局之战中展现惊人的意志与战斗本能。' },
-  { id:'ur_rei', name:'绫波丽 · 灵魂', work:'新世纪福音战士 EVA', cv:'林原惠美', rarity:'UR', base:2850,
-    imgs:[cdnUrl('gacha-assets/UR/LingBoLi.gif'),cdnUrl('gacha-assets/SSR/lingboli.jpeg')],
-    desc:'第一适格者，零号机驾驶员。沉默寡言却拥有澄澈灵魂，在觉醒中寻找“自我”的意义。她与真嗣的相遇，逐渐唤醒了原本如同人偶般的情感。' },
-  { id:'ur_misato', name:'葛城美里 · 终局', work:'新世纪福音战士 EVA', cv:'三石琴乃', rarity:'UR', base:2700,
-    imgs:[cdnUrl('gacha-assets/UR/GeChengMeiLi.gif'),cdnUrl('gacha-assets/SSR/GeChengMeiLi.jpg')],
-    desc:'NERV作战部长，真嗣与明日香的监护人。豪爽干练，在关键时刻做出无悔的决断。' },
-  { id:'ssr_asuka', name:'明日香 · 制服', work:'新世纪福音战士 EVA', cv:'宫村优子', rarity:'SSR', base:900,
-    imgs:[cdnUrl('gacha-assets/SSR/mingrixiang.png')],
-    desc:'身穿校服的明日香，高傲自信，永远是人群中最耀眼的存在。' },
-  { id:'ssr_rei', name:'绫波丽 · 校园', work:'新世纪福音战士 EVA', cv:'林原惠美', rarity:'SSR', base:880,
-    imgs:[cdnUrl('gacha-assets/SSR/lingboli.jpeg')],
-    desc:'静静伫立在校园中的蓝发少女，带着远离尘世的清冷气质。' },
-  { id:'ssr_misato', name:'葛城美里 · 作战', work:'新世纪福音战士 EVA', cv:'三石琴乃', rarity:'SSR', base:860,
-    imgs:[cdnUrl('gacha-assets/SSR/GeChengMeiLi.jpg')],
-    desc:'指挥室中的美里沉着冷静，是EVA驾驶员们最可靠的后盾。' },
-  { id:'ssr_youma', name:'Youma（测试立绘）', work:'原创测试素材', cv:'—', rarity:'SSR', base:840,
-    imgs:[cdnUrl('gacha-assets/SSR/youma.png')],
-    desc:'来自仓库 youma.png 的 SSR 测试卡牌，可用于验证 SSR 闪卡光效与交换功能。卡背文字支持滑动查看全部内容。' },
-  { id:'sr_shinji', name:'碇真嗣', work:'新世纪福音战士 EVA', cv:'绪方惠美', rarity:'SR', base:260,
-    imgs:[cdnUrl('gacha-assets/SR/dingzhensi.png')],
-    desc:'初号机驾驶员，内向敏感的少年，在战斗与逃避之间不断挣扎成长。' },
-  { id:'sr_maya', name:'伊吹摩耶', work:'新世纪福音战士 EVA', cv:'长泽美树', rarity:'SR', base:240,
-    imgs:[cdnUrl('gacha-assets/SR/yichuimoye.jpg')],
-    desc:'NERV技术开发部成员，赤木律子的得力助手，负责MAGI系统维护。' },
-  { id:'sr_hikari', name:'洞木光', work:'新世纪福音战士 EVA', cv:'岩男润子', rarity:'SR', base:235,
-    imgs:[cdnUrl('gacha-assets/SR/dongmuguang.jpg')],
-    desc:'真嗣与明日香的同学，认真负责的班长，默默关心着身边的伙伴。' },
-  { id:'sr_xiya', name:'夏弥', work:'龙族', cv:'—', rarity:'SR', base:280,
-    imgs:[cdnUrl('gacha-assets/SR/xiami.png')],
-    desc:'《龙族》中的夏弥。来自仓库 xiami.png。' },
+const DEFAULT_CHARS = [
+  { id:'ur_asuka', name:'明日香', work:'新世纪福音战士 EVA', cv:'宫村优子', rarity:'UR', base:3000,
+    imgs:[cdnUrl('gacha-assets/UR/MingRiXiang.gif')],
+    desc:'惣流/式波·明日香·兰格雷，EVA二号机驾驶员。' },
+  { id:'ur_rei', name:'绫波丽', work:'新世纪福音战士 EVA', cv:'林原惠美', rarity:'UR', base:3000,
+    imgs:[cdnUrl('gacha-assets/UR/LingBoLi.gif')],
+    desc:'第一适格者，零号机驾驶员。' },
+  { id:'ur_misato', name:'葛城美里', work:'新世纪福音战士 EVA', cv:'三石琴乃', rarity:'UR', base:2700,
+    imgs:[cdnUrl('gacha-assets/UR/GeChengMeiLi.gif')],
+    desc:'NERV作战部长，真嗣与明日香的监护人。' },
+  { id:'ssr_shinji', name:'碇真嗣', work:'新世纪福音战士 EVA', cv:'绪方惠美', rarity:'SSR', base:800,
+    imgs:[cdnUrl('gacha-assets/SSR/dingzhensi.webp')],
+    desc:'初号机驾驶员，内向敏感的少年。' },
+  { id:'sr_penpen', name:'PenPen', work:'新世纪福音战士 EVA', cv:'林原惠美', rarity:'SR', base:230,
+    imgs:[cdnUrl('gacha-assets/SR/penpen.webp')],
+    desc:'美里饲养的温泉企鹅。' },
   { id:'r_gendo', name:'碇源堂', work:'新世纪福音战士 EVA', cv:'立木文彦', rarity:'R', base:60,
-    imgs:[cdnUrl('gacha-assets/R/dingyuantang.jpg')],
-    desc:'NERV总司令，真嗣的父亲。冷酷深沉，为了自己的计划不择手段。' },
-  { id:'r_dog', name:'警犬封面', work:'测试素材', cv:'—', rarity:'R', base:50,
-    imgs:[cdnUrl('gacha-assets/R/dog.png')],
-    desc:'来自仓库 R/dog.png 的测试素材卡。' }
+    imgs:[cdnUrl('gacha-assets/R/dingyuantang.webp')],
+    desc:'NERV总司令，真嗣的父亲。' }
 ];
 
+let CHARS = [];
+
+function normalizeImgs(v){
+  if (Array.isArray(v)) return v.filter(Boolean).map(String);
+  if (typeof v === 'string'){
+    try{
+      const arr = JSON.parse(v);
+      if (Array.isArray(arr)) return arr.filter(Boolean).map(String);
+    }catch(e){}
+  }
+  return [];
+}
+
+async function loadCardsFromCloud(){
+  if (!cloudReady){ CHARS = [...DEFAULT_CHARS]; setCardsSource('本地默认卡池'); return; }
+  try{
+    const res = await withTimeout(
+      sb.from('cards').select('*').eq('active', true).order('sort_order', { ascending: true }),
+      10000
+    );
+    if (res.error) throw res.error;
+    if (res.data && res.data.length){
+      CHARS = res.data.map(row => ({
+        id: row.id,
+        name: row.name,
+        work: row.work || '',
+        cv: row.cv || '—',
+        rarity: row.rarity,
+        base: Number(row.base_power) || 10,
+        imgs: normalizeImgs(row.imgs),
+        desc: row.description || ''
+      }));
+      setCardsSource(`Supabase cards 表（${CHARS.length} 张）`);
+      return;
+    }
+  }catch(e){
+    console.warn('读取 cards 表失败，回退默认卡池', e);
+    const sbBanner = document.getElementById('sandboxBanner');
+    if (sbBanner) sbBanner.classList.add('show');
+  }
+  CHARS = [...DEFAULT_CHARS];
+  setCardsSource(`本地默认卡池（${CHARS.length} 张）`);
+}
+function setCardsSource(text){
+  const el = document.getElementById('cardsSource');
+  if (el) el.textContent = text;
+}
+
+/* =========================================================
+   3. 通用工具
+   ========================================================= */
 let svgSeq = 0;
 function fallbackSVG(name, color){
   const id = 'g' + (svgSeq++);
@@ -516,18 +587,10 @@ function attachImageFallback(imgEl, char){
   if (list[0]) imgEl.src = list[0];
 }
 
-/* =========================================================
-   3. 账号与云端
-   ========================================================= */
-const RESERVED_NICKS = ['星尘旅人','樱落无声','纸飞机','橘子汽水','管理员','系统','星海召唤'];
-
-let currentEmail = null;
-let currentNickname = '';
-let currentPwdHash = '';
-let pendingNickEmail = null;
-let lastCloudUpdatedAt = 0;
-
-function isValidEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+function findChar(id){ return CHARS.find(c => c.id === id); }
+function fmt(n){ return Math.floor(n).toLocaleString('en-US'); }
+function countOwned(id){ return state.inventory.reduce((n,c)=>n+(c.id===id?1:0),0); }
+function recalcPower(){ state.power = state.inventory.reduce((s,c)=>s+(c.power||0),0); }
 function escapeHtml(str){
   return String(str == null ? '' : str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
@@ -536,20 +599,15 @@ function maskEmail(e){
   const [a,b] = e.split('@');
   return a.slice(0, Math.min(2, a.length)) + '***@' + b;
 }
+function isValidEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
 function simpleHash(str){
   let h = 2166136261;
-  for (let i = 0; i < str.length; i++){
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
+  for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
   return (h >>> 0).toString(16);
 }
 function getTodayStr(){
   const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 function setAuthHint(msg, cls){
   const el = document.getElementById('authHint');
@@ -559,71 +617,85 @@ function setAuthHint(msg, cls){
 function setCloudStatus(text, cls){
   const badge = document.getElementById('syncBadge');
   const note = document.getElementById('cloudStatus');
-  badge.textContent = text;
-  badge.className = 'sync-badge' + (cls ? ' ' + cls : '');
-  note.textContent = text;
+  if (badge){ badge.textContent = text; badge.className = 'sync-badge' + (cls ? ' ' + cls : ''); }
+  if (note) note.textContent = text;
 }
 function formatSbError(err){
   if (!err) return '未知错误';
   return [err.message, err.code ? '(' + err.code + ')' : '', err.hint || ''].filter(Boolean).join(' ');
 }
-
-async function findSaveByEmail(email){
-  const { data, error } = await sb.from('game_saves')
-    .select('*')
-    .eq('email', email)
-    .limit(1);
-  if (error) throw error;
-  return (data && data[0]) ? data[0] : null;
+function formatTime(ts){
+  if (!ts) return '';
+  const d = new Date(Number(ts));
+  const diff = Math.max(0, Date.now() - ts);
+  if (diff < 60000) return '刚刚';
+  if (diff < 3600000) return Math.floor(diff/60000) + ' 分钟前';
+  if (diff < 86400000) return Math.floor(diff/3600000) + ' 小时前';
+  return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 }
 
+/* =========================================================
+   4. 状态与账号
+   ========================================================= */
+const RESERVED_NICKS = ['管理员','系统','ACG抽卡 · 图一乐'];
+const INIT_DIA = 10000, MAX_DIA = 99999, COST_1 = 100, COST_10 = 900;
+
+let currentEmail = null, currentNickname = '', currentPwdHash = '', pendingNickEmail = null;
+let lastCloudUpdatedAt = 0;
+let friendDocsCache = new Map();
+let NOTIFICATIONS = [];
+let notifUserCollapsed = null;
+let showAllHistory = false;
+
+let state = { diamonds: INIT_DIA, power: 0, inventory: [], pulls: 0, lastSignInDate: '' };
+let FRIENDS = [];
+let tradeState = { friendEmail:null, theirUid:null, myUid:null, friendDoc:null };
+let busy = false, uidSeq = 1;
+
+function genUid(){ return 'c' + Date.now().toString(36) + (uidSeq++).toString(36) + Math.random().toString(36).slice(2,6); }
+
+async function findSaveByEmail(email){
+  const res = await withTimeout(sb.from('game_saves').select('*').eq('email', email).limit(1));
+  if (res.error) throw res.error;
+  return (res.data && res.data[0]) ? res.data[0] : null;
+}
+async function findSaveByNickname(nick){
+  const res = await withTimeout(sb.from('game_saves').select('*').eq('nickname', nick).limit(1));
+  if (res.error) throw res.error;
+  return (res.data && res.data[0]) ? res.data[0] : null;
+}
 async function isNickTakenCloud(nick, selfEmail){
   const n = nick.trim();
   if (RESERVED_NICKS.some(x => x.toLowerCase() === n.toLowerCase())) return true;
-  const { data, error } = await sb.from('game_saves')
-    .select('email,nickname')
-    .eq('nickname', n)
-    .limit(5);
-  if (error) throw error;
-  return (data || []).some(r => (r.email || '').toLowerCase() !== (selfEmail || '').toLowerCase());
+  const res = await withTimeout(sb.from('game_saves').select('email,nickname').eq('nickname', n).limit(5));
+  if (res.error) throw res.error;
+  return (res.data || []).some(r => (r.email || '').toLowerCase() !== (selfEmail || '').toLowerCase());
 }
 
 let saveTimer = null;
 function scheduleCloudSave(){
   if (!cloudReady || !currentEmail) return;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    saveToCloud().catch(err => {
-      console.error('云端保存失败', err);
-      setCloudStatus('⚠️ 同步失败', 'err');
-    });
-  }, 200);
+  saveTimer = setTimeout(() => saveToCloud().catch(e => { console.error(e); setCloudStatus('⚠️ 同步失败','err'); }), 200);
 }
 
 async function saveToCloud(){
   if (!cloudReady || !currentEmail) return;
   const now = Date.now();
   const payload = {
-    email: currentEmail,
-    uid: currentEmail,
+    email: currentEmail, uid: currentEmail,
     nickname: currentNickname ? currentNickname.trim() : null,
     pwd_hash: currentPwdHash || '',
-    diamonds: state.diamonds,
-    power: state.power,
-    pulls: state.pulls,
+    diamonds: state.diamonds, power: state.power, pulls: state.pulls,
     inventory: state.inventory,
-    friends: FRIENDS,
+    friends: FRIENDS.map(f => ({ email: f.email, nickname: f.nickname || '' })),
     last_sign_in_date: state.lastSignInDate || '',
     updated_at: now
   };
-
   setCloudStatus('⏳ 同步中...');
-  const { data, error } = await sb.from('game_saves')
-    .upsert(payload, { onConflict: 'email' })
-    .select();
-
-  if (error) throw error;
-  const row = data && data[0];
+  const res = await withTimeout(sb.from('game_saves').upsert(payload, { onConflict: 'email' }).select());
+  if (res.error) throw res.error;
+  const row = res.data && res.data[0];
   lastCloudUpdatedAt = (row && row.updated_at) ? row.updated_at : now;
   setCloudStatus('☁️ 已同步', 'ok');
   document.getElementById('sandboxBanner').classList.remove('show');
@@ -635,19 +707,15 @@ async function pullFromCloud(force = false){
   pulling = true;
   try{
     const doc = await findSaveByEmail(currentEmail);
-    if (!doc){ pulling = false; return; }
+    if (!doc) return;
     const remoteTs = Number(doc.updated_at || 0);
     if (force || remoteTs > lastCloudUpdatedAt){
       lastCloudUpdatedAt = remoteTs;
       applyCloudDoc(doc);
       setCloudStatus('☁️ 已同步最新', 'ok');
     }
-  }catch(e){
-    console.warn('拉取云端失败', e);
-    setCloudStatus('⚠️ 拉取失败', 'err');
-  }finally{
-    pulling = false;
-  }
+  }catch(e){ console.warn(e); setCloudStatus('⚠️ 拉取失败','err'); }
+  finally{ pulling = false; }
 }
 
 function applyCloudDoc(doc){
@@ -655,38 +723,17 @@ function applyCloudDoc(doc){
   if (typeof doc.diamonds === 'number') state.diamonds = doc.diamonds;
   if (typeof doc.power === 'number') state.power = doc.power;
   if (typeof doc.pulls === 'number') state.pulls = doc.pulls;
-  if (Array.isArray(doc.inventory)){
-    state.inventory = doc.inventory.filter(c => c && findChar(c.id));
-  }
-  if (Array.isArray(doc.friends) && doc.friends.length){
-    FRIENDS = doc.friends.map(f => ({
-      ...f,
-      inventory: (Array.isArray(f.inventory) ? f.inventory : []).filter(c => c && findChar(c.id))
-    }));
-  }
+  if (Array.isArray(doc.inventory)) state.inventory = doc.inventory.filter(c => c && findChar(c.id));
+  if (Array.isArray(doc.friends)) FRIENDS = doc.friends.filter(f => f && f.email).map(f => ({ email: f.email, nickname: f.nickname || '' }));
+  else FRIENDS = [];
   state.lastSignInDate = doc.last_sign_in_date || '';
   if (doc.nickname) currentNickname = doc.nickname;
   recalcPower();
-  updateHUD();
-  updateSigninUI();
-  renderDex();
-  renderFriendList();
-  renderRank();
-}
-
-async function manualSync(){
-  if (!currentEmail) return toast('请先登录');
-  try{
-    await saveToCloud();
-    await pullFromCloud(true);
-    toast('已与云端同步');
-  }catch(e){
-    toast('同步失败：' + formatSbError(e));
-  }
+  updateHUD(); updateSigninUI(); renderDex(); renderFriendList();
 }
 
 /* =========================================================
-   4. 登录/注册
+   5. 登录与昵称
    ========================================================= */
 async function handleAuthSubmit(){
   const btn = document.getElementById('authSubmitBtn');
@@ -695,47 +742,27 @@ async function handleAuthSubmit(){
 
   if (!isValidEmail(email)) return setAuthHint('请输入正确的邮箱格式', 'err');
   if (!password || password.length < 6) return setAuthHint('密码至少需要 6 位', 'err');
-  if (!cloudReady) return setAuthHint('Supabase 未初始化，请检查网络/SDK', 'err');
+  if (!cloudReady) return setAuthHint('Supabase 未初始化，请检查网络', 'err');
 
-  btn.disabled = true;
-  btn.textContent = '连接云端中...';
+  btn.disabled = true; btn.textContent = '连接云端中...';
   setAuthHint('正在查询账号...', '');
-
   const pwdHash = simpleHash(password);
 
   try{
     let doc = await findSaveByEmail(email);
-
     if (!doc){
-      const initFriends = seedFriends();
       const now = Date.now();
       const insertPayload = {
-        email,
-        uid: email,
-        nickname: null,
-        pwd_hash: pwdHash,
-        diamonds: 10000,
-        power: 0,
-        pulls: 0,
-        inventory: [],
-        friends: initFriends,
-        last_sign_in_date: '',
-        created_at: now,
-        updated_at: now
+        email, uid: email, nickname: null, pwd_hash: pwdHash,
+        diamonds: 10000, power: 0, pulls: 0, inventory: [], friends: [],
+        last_sign_in_date: '', created_at: now, updated_at: now
       };
-
-      const { data, error } = await sb.from('game_saves').insert(insertPayload).select();
-      if (error){
-        if (error.code === '23505'){
-          doc = await findSaveByEmail(email);
-        } else {
-          throw error;
-        }
-      } else {
-        doc = data && data[0];
-      }
+      const res = await withTimeout(sb.from('game_saves').insert(insertPayload).select());
+      if (res.error){
+        if (res.error.code === '23505') doc = await findSaveByEmail(email);
+        else throw res.error;
+      } else doc = res.data && res.data[0];
     }
-
     if (!doc) throw new Error('创建账号失败');
 
     if (!doc.pwd_hash){
@@ -750,12 +777,10 @@ async function handleAuthSubmit(){
     currentNickname = doc.nickname || '';
     lastCloudUpdatedAt = Number(doc.updated_at || 0);
     safeStorage.setItem(SESSION_KEY, email);
-
     document.getElementById('authOverlay').classList.add('hidden');
 
-    if (!currentNickname){
-      openNickModal('');
-    } else {
+    if (!currentNickname) openNickModal('');
+    else {
       await enterGameFromCloud(doc);
       toast('欢迎回来，' + currentNickname);
     }
@@ -766,8 +791,7 @@ async function handleAuthSubmit(){
     document.getElementById('sandboxBanner').classList.add('show');
     setCloudStatus('⚠️ 云端不可用', 'err');
   }finally{
-    btn.disabled = false;
-    btn.textContent = '登录 / 注册';
+    btn.disabled = false; btn.textContent = '登录 / 注册';
   }
 }
 
@@ -788,34 +812,20 @@ async function confirmNickname(){
   const nick = document.getElementById('nickInput').value.trim();
   const err = document.getElementById('nickError');
   if (nick.length < 2 || nick.length > 12) return err.textContent = '昵称长度需为 2~12 个字符';
-
   err.textContent = '检查昵称中...';
   try{
     const taken = await isNickTakenCloud(nick, pendingNickEmail);
-    if (taken){
-      err.textContent = '该昵称已被使用，请换一个';
-      return;
-    }
-
+    if (taken){ err.textContent = '该昵称已被使用，请换一个'; return; }
     const now = Date.now();
-    const { data, error } = await sb.from('game_saves')
-      .update({ nickname: nick, updated_at: now })
-      .eq('email', currentEmail)
-      .select();
-
-    if (error){
-      if (error.code === '23505'){
-        err.textContent = '该昵称已被使用，请换一个';
-        return;
-      }
-      throw error;
+    const res = await withTimeout(sb.from('game_saves').update({ nickname: nick, updated_at: now }).eq('email', currentEmail).select());
+    if (res.error){
+      if (res.error.code === '23505'){ err.textContent = '该昵称已被使用，请换一个'; return; }
+      throw res.error;
     }
-
     currentNickname = nick;
-    lastCloudUpdatedAt = (data && data[0] && data[0].updated_at) ? data[0].updated_at : now;
+    lastCloudUpdatedAt = (res.data && res.data[0] && res.data[0].updated_at) ? res.data[0].updated_at : now;
     document.getElementById('nickOverlay').classList.remove('show');
-
-    await enterGameFromCloud(data && data[0] ? data[0] : await findSaveByEmail(currentEmail));
+    await enterGameFromCloud(res.data && res.data[0] ? res.data[0] : await findSaveByEmail(currentEmail));
     toast('🎉 欢迎，' + nick);
   }catch(e){
     console.error('设置昵称失败', e);
@@ -825,11 +835,10 @@ async function confirmNickname(){
 
 function logout(){
   safeStorage.removeItem(SESSION_KEY);
-  currentEmail = null;
-  currentNickname = '';
-  currentPwdHash = '';
-  pendingNickEmail = null;
-  lastCloudUpdatedAt = 0;
+  currentEmail = null; currentNickname = ''; currentPwdHash = ''; pendingNickEmail = null;
+  lastCloudUpdatedAt = 0; friendDocsCache.clear(); NOTIFICATIONS = [];
+  notifUserCollapsed = null; showAllHistory = false;
+  updateNotificationBadge(); renderNotifications();
   document.getElementById('emailInput').value = '';
   document.getElementById('passwordInput').value = '';
   setAuthHint('首次使用会自动注册；已有账号直接登录');
@@ -837,61 +846,20 @@ function logout(){
 }
 
 /* =========================================================
-   5. 游戏状态
+   6. 进入游戏 / 签到
    ========================================================= */
-const INIT_DIA = 10000, MAX_DIA = 99999, COST_1 = 100, COST_10 = 900;
-let state = { diamonds: INIT_DIA, power: 0, inventory: [], pulls: 0, lastSignInDate: '' };
-let FRIENDS = [];
-let tradeState = { friendId:null, theirUid:null, myUid:null };
-let busy = false, LEADERBOARD = null, uidSeq = 1;
-
-function genUid(){ return 'c' + Date.now().toString(36) + (uidSeq++).toString(36) + Math.random().toString(36).slice(2,6); }
-function fmt(n){ return Math.floor(n).toLocaleString('en-US'); }
-function findChar(id){ return CHARS.find(c => c.id === id); }
-function countOwned(id){ return state.inventory.reduce((n,c)=>n+(c.id===id?1:0),0); }
-function recalcPower(){ state.power = state.inventory.reduce((s,c)=>s+(c.power||0),0); }
-
-const FRIEND_SEED = [
-  { id:'f1', name:'星尘旅人', avatar:'🌙', online:true,  cards:['ur_asuka','ssr_rei','sr_shinji','r_gendo'] },
-  { id:'f2', name:'樱落无声', avatar:'🌸', online:true,  cards:['ur_rei','ssr_asuka','sr_maya','sr_xiya'] },
-  { id:'f3', name:'纸飞机',   avatar:'✈️', online:false, cards:['ur_misato','ssr_misato','ssr_youma','r_dog'] },
-  { id:'f4', name:'橘子汽水', avatar:'🍊', online:true,  cards:['ssr_asuka','sr_hikari','sr_shinji','r_gendo'] }
-];
-function buildInst(cid){
-  const ch = findChar(cid);
-  if (!ch) return null;
-  return { uid: genUid(), id: cid, power: Math.round(ch.base * (0.95 + Math.random()*0.1)) };
-}
-function seedFriends(){
-  return FRIEND_SEED.map(f => ({
-    id:f.id, name:f.name, avatar:f.avatar, online:f.online,
-    inventory: f.cards.map(buildInst).filter(Boolean)
-  }));
-}
-
 async function enterGameFromCloud(doc){
+  if (!CHARS.length) await loadCardsFromCloud();
   state.diamonds = (doc && typeof doc.diamonds === 'number') ? doc.diamonds : INIT_DIA;
   state.pulls = (doc && doc.pulls) || 0;
   state.inventory = (doc && Array.isArray(doc.inventory) ? doc.inventory : []).filter(c => c && findChar(c.id));
   state.lastSignInDate = (doc && doc.last_sign_in_date) || '';
   recalcPower();
+  if (doc && Array.isArray(doc.friends)) FRIENDS = doc.friends.filter(f => f && f.email).map(f => ({ email: f.email, nickname: f.nickname || '' }));
+  else FRIENDS = [];
 
-  if (doc && Array.isArray(doc.friends) && doc.friends.length){
-    FRIENDS = doc.friends.map(f => ({
-      ...f,
-      inventory: (Array.isArray(f.inventory) ? f.inventory : []).filter(c => c && findChar(c.id))
-    }));
-  } else {
-    FRIENDS = seedFriends();
-    scheduleCloudSave();
-  }
-
-  updateHUD();
-  updateSigninUI();
-  initBanner();
-  renderDex();
-  renderFriendList();
-  renderRank();
+  updateHUD(); updateSigninUI(); initBanner(); renderDex(); renderFriendList();
+  await fetchNotifications(); await refreshFriendsLive();
 
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === 'gacha'));
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
@@ -899,26 +867,15 @@ async function enterGameFromCloud(doc){
   document.getElementById('sandboxBanner').classList.remove('show');
 }
 
-/* 每日签到 */
 function updateSigninUI(){
-  const btn = document.getElementById('signinBtn');
-  const sub = document.getElementById('signinSub');
+  const btn = document.getElementById('signinBtn'), sub = document.getElementById('signinSub');
   if (!btn || !sub) return;
   const today = getTodayStr();
-  if (!currentEmail){
-    btn.disabled = true;
-    btn.textContent = '请先登录';
-    sub.textContent = '登录后可每日签到领取 100 💎';
-    return;
-  }
+  if (!currentEmail){ btn.disabled = true; btn.textContent = '请先登录'; sub.textContent = '登录后可每日签到领取 100 💎'; return; }
   if (state.lastSignInDate === today){
-    btn.disabled = true;
-    btn.textContent = '今日已签到';
-    sub.textContent = `今天（${today}）已领取 100 💎，明天再来`;
+    btn.disabled = true; btn.textContent = '今日已签到'; sub.textContent = `今天（${today}）已领取 100 💎，明天再来`;
   } else {
-    btn.disabled = false;
-    btn.textContent = '签到 +100 💎';
-    sub.textContent = '每天可领取 100 💎，跨设备同步';
+    btn.disabled = false; btn.textContent = '签到 +100 💎'; sub.textContent = '每天可领取 100 💎，跨设备同步';
   }
 }
 
@@ -926,23 +883,15 @@ async function doDailySignIn(){
   if (!currentEmail) return toast('请先登录');
   const today = getTodayStr();
   if (state.lastSignInDate === today) return toast('今日已签到');
-
   state.diamonds = Math.min(MAX_DIA, state.diamonds + 100);
   state.lastSignInDate = today;
-  updateHUD();
-  updateSigninUI();
+  updateHUD(); updateSigninUI();
   toast('📅 签到成功，获得 100 💎');
-
-  try{
-    await saveToCloud();
-  }catch(e){
-    console.error('签到同步失败', e);
-    setCloudStatus('⚠️ 签到同步失败', 'err');
-  }
+  try{ await saveToCloud(); }catch(e){ console.error(e); setCloudStatus('⚠️ 签到同步失败','err'); }
 }
 
 /* =========================================================
-   6. 抽卡与界面
+   7. 抽卡与卡片
    ========================================================= */
 function rollRarity(){
   const r = Math.random() * 100; let acc = 0;
@@ -952,17 +901,18 @@ function rollRarity(){
 function makeCard(rarity){
   const rk = rarity || rollRarity();
   const pool = CHARS.filter(c => c.rarity === rk);
-  const ch = pool[Math.floor(Math.random() * pool.length)] || CHARS[0];
+  if (!pool.length) return null;
+  const ch = pool[Math.floor(Math.random() * pool.length)];
   return { ...ch, power: Math.max(1, Math.round(ch.base * (0.92 + Math.random() * 0.16))) };
 }
 function pullCards(n){
   const out = [];
-  for (let i = 0; i < n; i++) out.push(makeCard());
-  if (n >= 10){
+  for (let i = 0; i < n; i++){ const c = makeCard(); if (c) out.push(c); }
+  if (n >= 10 && out.length){
     const best = out.reduce((a,b) => RARITY_ORDER.indexOf(b.rarity) > RARITY_ORDER.indexOf(a.rarity) ? b : a);
-    if (RARITY_ORDER.indexOf(best.rarity) < RARITY_ORDER.indexOf('SR')) out[out.length - 1] = makeCard('SR');
+    if (RARITY_ORDER.indexOf(best.rarity) < RARITY_ORDER.indexOf('SR')) out[out.length - 1] = makeCard('SR') || best;
   }
-  return out;
+  return out.filter(Boolean);
 }
 
 function createCardEl(card, opt){
@@ -974,20 +924,20 @@ function createCardEl(card, opt){
   const front = document.createElement('div'); front.className = 'card-face front';
   front.innerHTML =
     '<div class="card-img-wrap">' + (opt.locked ? '<div class="card-placeholder">❓</div>' : '<img class="card-img" alt="' + escapeHtml(card.name) + '">') + '</div>' +
-    '<div class="card-badge">' + card.rarity + '</div>' +
-    '<div class="flip-hint">↻</div>' +
+    '<div class="card-badge">' + card.rarity + '</div><div class="flip-hint">↻</div>' +
     '<div class="card-foot"><div class="card-name">' + (opt.locked ? '???' : escapeHtml(card.name)) + '</div>' +
     '<div class="card-power">⚔ ' + fmt(card.power) + '</div></div>';
   if (!opt.locked) attachImageFallback(front.querySelector('.card-img'), card);
 
-  const back = document.createElement('div');
-  back.className = 'card-face back';
+  const back = document.createElement('div'); back.className = 'card-face back';
   if (opt.locked){
-    back.innerHTML = '<span class="back-rar">' + card.rarity + '</span><div class="back-name">未获得</div><div class="back-work">通过召唤或好友交换解锁</div><div class="back-desc">该角色的卡面与详细介绍将在获得后显示。</div><div class="back-power">⚔ ???</div>';
+    back.innerHTML = '<span class="back-rar">' + card.rarity + '</span><div class="back-name">未获得</div><div class="back-desc">通过召唤或好友交换解锁</div><div class="back-power">⚔ ???</div>';
   } else {
-    back.innerHTML = '<span class="back-rar">' + card.rarity + '</span><div class="back-name">' + escapeHtml(card.name) + '</div><div class="back-work">《' + escapeHtml(card.work) + '》</div><div class="back-line"></div><div class="back-desc">CV：' + escapeHtml(card.cv) + '<br>' + escapeHtml(card.desc) + '</div><div class="back-power">⚔ ' + fmt(card.power) + '</div>';
+    back.innerHTML = '<span class="back-rar">' + card.rarity + '</span><div class="back-name">' + escapeHtml(card.name) + '</div>' +
+      '<div class="back-work">《' + escapeHtml(card.work) + '》</div><div class="back-line"></div>' +
+      '<div class="back-desc">CV：' + escapeHtml(card.cv) + '<br>' + escapeHtml(card.desc) + '</div>' +
+      '<div class="back-power">⚔ ' + fmt(card.power) + '</div>';
   }
-
   inner.appendChild(front); inner.appendChild(back); el.appendChild(inner);
 
   if (opt.count){
@@ -1009,10 +959,7 @@ function createCardEl(card, opt){
       requestAnimationFrame(() => {
         const old = back.querySelector('.back-scroll-hint'); if (old) old.remove();
         if (back.scrollHeight > back.clientHeight + 2){
-          const hint = document.createElement('div');
-          hint.className = 'back-scroll-hint';
-          hint.textContent = '↕ 上下滑动';
-          back.appendChild(hint);
+          const hint = document.createElement('div'); hint.className = 'back-scroll-hint'; hint.textContent = '↕ 上下滑动'; back.appendChild(hint);
         }
       });
     }
@@ -1050,12 +997,12 @@ async function doPull(n){
   if (!currentEmail || busy) return;
   const cost = n === 1 ? COST_1 : COST_10;
   if (state.diamonds < cost){ toast('💎 钻石不足'); return; }
+  const results = pullCards(n);
+  if (!results.length){ toast('卡池为空，请检查 cards 表'); return; }
   busy = true; state.diamonds -= cost; updateHUD();
 
-  const results = pullCards(n);
   results.sort((a,b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity));
   const top = results[results.length - 1].rarity;
-
   await playFx(top);
 
   const newIds = new Set();
@@ -1064,13 +1011,7 @@ async function doPull(n){
     state.inventory.push({ uid: genUid(), id: c.id, power: c.power });
   });
   state.pulls += n; recalcPower(); updateHUD();
-
-  try{
-    await saveToCloud();
-  }catch(e){
-    console.error('抽卡后云同步失败', e);
-    setCloudStatus('⚠️ 同步失败', 'err');
-  }
+  try{ await saveToCloud(); }catch(e){ console.error(e); setCloudStatus('⚠️ 同步失败','err'); }
 
   const grid = document.getElementById('resultGrid');
   grid.innerHTML = ''; grid.className = 'result-grid ' + (results.length === 1 ? 'single' : 'multi');
@@ -1089,8 +1030,7 @@ function updateHUD(){
   document.getElementById('hudDiamond').textContent = fmt(state.diamonds);
   document.getElementById('hudNick').textContent = currentNickname || '未登录';
   document.getElementById('rateUser').textContent = currentEmail
-    ? (currentNickname || '未设置昵称') + '（' + maskEmail(currentEmail) + '）'
-    : '未登录';
+    ? (currentNickname || '未设置昵称') + '（' + maskEmail(currentEmail) + '）' : '未登录';
 }
 
 function renderDex(){
@@ -1108,144 +1048,606 @@ function renderDex(){
   });
 }
 
-function bestRarity(f){
-  let best = 'R';
-  f.inventory.forEach(inst => { const ch = findChar(inst.id); if (ch && RARITY_ORDER.indexOf(ch.rarity) > RARITY_ORDER.indexOf(best)) best = ch.rarity; });
-  return best;
+/* =========================================================
+   8. 通知 / 好友 / 交换
+   ========================================================= */
+async function fetchNotifications(){
+  if (!cloudReady || !currentEmail) return;
+  try{
+    const [resTo, resFrom] = await Promise.all([
+      withTimeout(sb.from('game_notifications').select('*').eq('to_email', currentEmail).order('created_at', { ascending: false }).limit(30)),
+      withTimeout(sb.from('game_notifications').select('*').eq('from_email', currentEmail).order('created_at', { ascending: false }).limit(30))
+    ]);
+    if (resTo.error) throw resTo.error;
+    if (resFrom.error) throw resFrom.error;
+    const map = new Map();
+    [...(resTo.data || []), ...(resFrom.data || [])].forEach(n => { if (n && n.id != null) map.set(n.id, n); });
+    NOTIFICATIONS = Array.from(map.values()).sort((a,b) => (b.created_at || 0) - (a.created_at || 0));
+    updateNotificationBadge(); renderNotifications();
+  }catch(e){ console.warn('拉取通知失败', e); }
 }
+
+function getIncomingPending(){
+  if (!currentEmail) return [];
+  const me = currentEmail.toLowerCase();
+  return NOTIFICATIONS.filter(n => n.status === 'pending' && n.to_email && n.to_email.toLowerCase() === me);
+}
+function updateNotificationBadge(){
+  const badge = document.getElementById('notifBadge'); if (!badge) return;
+  if (!currentEmail){ badge.style.display = 'none'; return; }
+  const count = getIncomingPending().length;
+  if (count > 0){ badge.style.display = 'inline-flex'; badge.textContent = count > 99 ? '99+' : String(count); }
+  else badge.style.display = 'none';
+}
+function rarityTag(rar){
+  if (!rar) return '';
+  return '<span class="rar-tag rar-' + escapeHtml(rar) + '">' + escapeHtml(rar) + '</span>';
+}
+function toggleNotifCollapse(){
+  const box = document.getElementById('notifBox'); if (!box) return;
+  notifUserCollapsed = !box.classList.contains('collapsed');
+  renderNotifications();
+}
+function renderNotifications(){
+  const box = document.getElementById('notifList'), wrap = document.getElementById('notifBox');
+  const info = document.getElementById('notifHeadInfo'), toggleBtn = document.getElementById('toggleNotifBtn');
+  if (!box || !wrap) return;
+  if (!currentEmail){
+    wrap.classList.remove('collapsed');
+    if (toggleBtn) toggleBtn.textContent = '收起';
+    if (info) info.textContent = '';
+    box.innerHTML = '<div class="notif-empty">请先登录</div>';
+    return;
+  }
+  const me = currentEmail.toLowerCase();
+  const incomingPending = getIncomingPending();
+  const outgoingPending = NOTIFICATIONS.filter(n => n.status === 'pending' && n.from_email && n.from_email.toLowerCase() === me);
+  const history = NOTIFICATIONS.filter(n => n.status !== 'pending');
+
+  if (info){
+    if (incomingPending.length) info.textContent = `待处理 ${incomingPending.length} 条`;
+    else if (outgoingPending.length) info.textContent = `等待对方 ${outgoingPending.length} 条`;
+    else if (history.length) info.textContent = `历史 ${history.length} 条`;
+    else info.textContent = '暂无';
+  }
+  const shouldCollapse = notifUserCollapsed === null ? (incomingPending.length === 0) : notifUserCollapsed;
+  wrap.classList.toggle('collapsed', shouldCollapse);
+  if (toggleBtn) toggleBtn.textContent = shouldCollapse ? '展开 ▾' : '收起 ▴';
+
+  let html = '';
+  if (incomingPending.length){
+    html += '<div class="notif-meta" style="margin-bottom:6px">收到的申请</div>';
+    incomingPending.forEach(n => { html += renderIncomingNotifHtml(n); });
+  }
+  if (outgoingPending.length){
+    html += '<div class="notif-meta" style="margin:10px 0 6px">我发出的申请（等待对方同意）</div>';
+    outgoingPending.forEach(n => { html += renderOutgoingNotifHtml(n); });
+  }
+  if (history.length){
+    const visibleHistory = showAllHistory ? history : history.slice(0, 3);
+    html += '<div class="notif-meta" style="margin:10px 0 6px">最近处理记录</div>';
+    visibleHistory.forEach(n => { html += renderHistoryNotifHtml(n); });
+    if (history.length > 3){
+      html += '<div class="notif-history-more"><button class="friend-del-btn" id="toggleHistoryBtn" type="button">' +
+        (showAllHistory ? '收起历史记录' : '展开全部历史 (' + history.length + ')') + '</button></div>';
+    }
+  }
+  box.innerHTML = html || '<div class="notif-empty">暂无通知</div>';
+
+  box.querySelectorAll('[data-accept-friend]').forEach(btn => { btn.onclick = () => acceptFriendRequest(Number(btn.dataset.acceptFriend)); });
+  box.querySelectorAll('[data-reject-notif]').forEach(btn => { btn.onclick = () => rejectNotification(Number(btn.dataset.rejectNotif)); });
+  box.querySelectorAll('[data-accept-trade]').forEach(btn => { btn.onclick = () => acceptTradeRequest(Number(btn.dataset.acceptTrade)); });
+  box.querySelectorAll('[data-cancel-notif]').forEach(btn => { btn.onclick = () => cancelNotification(Number(btn.dataset.cancelNotif)); });
+  const histBtn = document.getElementById('toggleHistoryBtn');
+  if (histBtn) histBtn.onclick = () => { showAllHistory = !showAllHistory; renderNotifications(); };
+}
+
+function renderIncomingNotifHtml(n){
+  if (n.type === 'friend_request'){
+    return '<div class="notif-item">' +
+      '<div class="notif-text"><b>' + escapeHtml(n.from_nickname || '某玩家') + '</b> 请求添加你为好友</div>' +
+      '<div class="notif-meta">' + formatTime(n.created_at) + '</div>' +
+      '<div class="notif-actions">' +
+        '<button class="notif-btn accept" data-accept-friend="' + n.id + '" type="button">同意好友</button>' +
+        '<button class="notif-btn reject" data-reject-notif="' + n.id + '" type="button">拒绝</button>' +
+      '</div></div>';
+  }
+  if (n.type === 'trade_request'){
+    const p = n.payload || {};
+    const fee = Number(p.fee || 0);
+    const feeText = fee > 0 ? '发起方补差价 💎 ' + fmt(fee) + '（同意后你将收到 💎 ' + fmt(fee) + '）' : '无需补差价';
+    return '<div class="notif-item">' +
+      '<div class="notif-text"><b>' + escapeHtml(n.from_nickname || '某玩家') + '</b> 想用 ' +
+        escapeHtml(p.fromCardName || '卡牌') + rarityTag(p.fromRarity || '') + ' 交换你的 ' +
+        escapeHtml(p.toCardName || '卡牌') + rarityTag(p.toRarity || '') + '</div>' +
+      '<div class="notif-meta">' + feeText + ' · ' + formatTime(n.created_at) + '</div>' +
+      '<div class="notif-actions">' +
+        '<button class="notif-btn accept" data-accept-trade="' + n.id + '" type="button">同意交换</button>' +
+        '<button class="notif-btn reject" data-reject-notif="' + n.id + '" type="button">拒绝</button>' +
+      '</div></div>';
+  }
+  return '';
+}
+
+function renderOutgoingNotifHtml(n){
+  if (n.type === 'friend_request'){
+    return '<div class="notif-item history">' +
+      '<div class="notif-text">已向 <b>' + escapeHtml(n.to_nickname || '对方') + '</b> 发送好友申请，等待同意</div>' +
+      '<div class="notif-meta">' + formatTime(n.created_at) + '</div>' +
+      '<div class="notif-actions"><button class="notif-btn reject" data-cancel-notif="' + n.id + '" type="button">撤回申请</button></div></div>';
+  }
+  if (n.type === 'trade_request'){
+    const p = n.payload || {}, fee = Number(p.fee || 0);
+    const feeText = fee > 0 ? '你需补差价 💎 ' + fmt(fee) + '（对方同意后转给对方）' : '无需补差价';
+    return '<div class="notif-item history">' +
+      '<div class="notif-text">交换申请：用 ' + escapeHtml(p.fromCardName || '卡牌') + rarityTag(p.fromRarity || '') +
+        ' 换 ' + escapeHtml(n.to_nickname || '对方') + ' 的 ' + escapeHtml(p.toCardName || '卡牌') + rarityTag(p.toRarity || '') + '</div>' +
+      '<div class="notif-meta">' + feeText + ' · 等待对方同意 · ' + formatTime(n.created_at) + '</div>' +
+      '<div class="notif-actions"><button class="notif-btn reject" data-cancel-notif="' + n.id + '" type="button">撤回申请</button></div></div>';
+  }
+  return '';
+}
+
+function renderHistoryNotifHtml(n){
+  const statusMap = { accepted:'已同意', rejected:'已拒绝', cancelled:'已撤回' };
+  const statusText = statusMap[n.status] || n.status;
+  let desc = '', extra = '';
+  if (n.type === 'friend_request'){
+    desc = escapeHtml(n.from_nickname || '玩家') + ' → ' + escapeHtml(n.to_nickname || '玩家') + ' 好友申请';
+  } else if (n.type === 'trade_request'){
+    const p = n.payload || {}, fee = Number(p.fee || 0);
+    desc = escapeHtml(n.from_nickname || '玩家') + ' 与 ' + escapeHtml(n.to_nickname || '玩家') +
+      ' 交换：' + escapeHtml(p.fromCardName || '') + rarityTag(p.fromRarity || '') +
+      ' ⇄ ' + escapeHtml(p.toCardName || '') + rarityTag(p.toRarity || '');
+    if (n.status === 'accepted' && fee > 0) extra = ' · 差价 💎 ' + fmt(fee) + ' 已转入接收方';
+    else if (fee > 0) extra = ' · 差价 💎 ' + fmt(fee);
+  }
+  return '<div class="notif-item history"><div class="notif-text">' + desc + '</div>' +
+    '<div class="notif-meta">' + statusText + extra + ' · ' + formatTime(n.updated_at || n.created_at) + '</div></div>';
+}
+
+async function rejectNotification(id){
+  const n = NOTIFICATIONS.find(x => x.id === id); if (!n) return;
+  try{
+    const res = await sb.from('game_notifications').update({ status:'rejected', updated_at:Date.now() }).eq('id', id);
+    if (res.error) throw res.error;
+    n.status = 'rejected'; n.updated_at = Date.now();
+    renderNotifications(); updateNotificationBadge(); toast('已拒绝');
+  }catch(e){ toast('操作失败：' + formatSbError(e)); }
+}
+async function cancelNotification(id){
+  const n = NOTIFICATIONS.find(x => x.id === id); if (!n) return;
+  try{
+    const res = await sb.from('game_notifications').update({ status:'cancelled', updated_at:Date.now() }).eq('id', id);
+    if (res.error) throw res.error;
+    n.status = 'cancelled'; n.updated_at = Date.now();
+    renderNotifications(); updateNotificationBadge(); toast('已撤回申请');
+  }catch(e){ toast('撤回失败：' + formatSbError(e)); }
+}
+
+async function acceptFriendRequest(id){
+  const n = NOTIFICATIONS.find(x => x.id === id); if (!n) return;
+  try{
+    const [fromDoc, toDoc] = await Promise.all([findSaveByEmail(n.from_email), findSaveByEmail(currentEmail)]);
+    if (!fromDoc || !toDoc) throw new Error('账号数据不存在');
+    const now = Date.now();
+    const fromFriends = Array.isArray(fromDoc.friends) ? [...fromDoc.friends] : [];
+    if (!fromFriends.some(f => f && f.email && f.email.toLowerCase() === currentEmail.toLowerCase())){
+      fromFriends.push({ email: currentEmail, nickname: currentNickname });
+    }
+    const toFriends = Array.isArray(toDoc.friends) ? [...toDoc.friends] : [];
+    if (!toFriends.some(f => f && f.email && f.email.toLowerCase() === n.from_email.toLowerCase())){
+      toFriends.push({ email: n.from_email, nickname: n.from_nickname || fromDoc.nickname || '' });
+    }
+    const r1 = await sb.from('game_saves').update({ friends: fromFriends, updated_at: now }).eq('email', n.from_email);
+    if (r1.error) throw r1.error;
+    const r2 = await sb.from('game_saves').update({ friends: toFriends, updated_at: now }).eq('email', currentEmail);
+    if (r2.error) throw r2.error;
+    const r3 = await sb.from('game_notifications').update({ status:'accepted', updated_at: now }).eq('id', id);
+    if (r3.error) throw r3.error;
+
+    FRIENDS = toFriends; lastCloudUpdatedAt = now;
+    n.status = 'accepted'; n.updated_at = now;
+    renderNotifications(); renderFriendList(); updateNotificationBadge();
+    await refreshFriendsLive();
+    toast('✅ 已同意好友申请');
+  }catch(e){ console.error('同意好友失败', e); toast('同意失败：' + formatSbError(e)); }
+}
+
+async function acceptTradeRequest(id){
+  const n = NOTIFICATIONS.find(x => x.id === id);
+  if (!n || n.type !== 'trade_request') return;
+  const p = n.payload || {};
+  try{
+    const [fromDoc, toDoc] = await Promise.all([findSaveByEmail(n.from_email), findSaveByEmail(currentEmail)]);
+    if (!fromDoc || !toDoc) throw new Error('账号数据不存在');
+    const fromInv = (fromDoc.inventory || []).filter(c => c && findChar(c.id));
+    const toInv = (toDoc.inventory || []).filter(c => c && findChar(c.id));
+    const fromInst = fromInv.find(c => c.uid === p.fromCardUid);
+    const toInst = toInv.find(c => c.uid === p.toCardUid);
+    if (!fromInst || !toInst) throw new Error('卡牌已不存在或已被交换');
+    const fromCh = findChar(fromInst.id), toCh = findChar(toInst.id);
+    if (!fromCh || !toCh) throw new Error('卡牌数据异常');
+    if (fromCh.rarity === 'UR' || toCh.rarity === 'UR') throw new Error('UR 卡牌不可交换');
+
+    const fee = RARITY_ORDER.indexOf(fromCh.rarity) < RARITY_ORDER.indexOf(toCh.rarity)
+      ? Math.max(0, RARITY_VALUE[toCh.rarity] - RARITY_VALUE[fromCh.rarity]) : 0;
+    if ((fromDoc.diamonds || 0) < fee) throw new Error('发起方钻石不足，无法补差价');
+
+    const now = Date.now();
+    const newFromInv = fromInv.filter(c => c.uid !== fromInst.uid); newFromInv.push(toInst);
+    const newToInv = toInv.filter(c => c.uid !== toInst.uid); newToInv.push(fromInst);
+    const newFromPower = newFromInv.reduce((s,c)=>s+(c.power||0),0);
+    const newToPower = newToInv.reduce((s,c)=>s+(c.power||0),0);
+    const newFromDiamonds = (fromDoc.diamonds || 0) - fee;
+    const newToDiamonds = (toDoc.diamonds || 0) + fee;
+
+    const r1 = await sb.from('game_saves').update({ diamonds:newFromDiamonds, power:newFromPower, inventory:newFromInv, updated_at:now }).eq('email', n.from_email);
+    if (r1.error) throw r1.error;
+    const r2 = await sb.from('game_saves').update({ diamonds:newToDiamonds, power:newToPower, inventory:newToInv, updated_at:now }).eq('email', currentEmail);
+    if (r2.error) throw r2.error;
+    const r3 = await sb.from('game_notifications').update({ status:'accepted', updated_at:now }).eq('id', id);
+    if (r3.error) throw r3.error;
+
+    state.diamonds = newToDiamonds; state.inventory = newToInv;
+    recalcPower(); lastCloudUpdatedAt = now;
+    n.status = 'accepted'; n.updated_at = now;
+    updateHUD(); renderDex(); renderNotifications(); updateNotificationBadge();
+    toast('🎉 交换成功：获得「' + fromCh.name + '」' + (fee > 0 ? '，并收到对方差价 💎 ' + fmt(fee) : ''));
+  }catch(e){
+    console.error('同意交换失败', e);
+    toast('交换失败：' + formatSbError(e));
+    try{
+      await sb.from('game_notifications').update({ status:'rejected', updated_at:Date.now() }).eq('id', id);
+      n.status = 'rejected'; renderNotifications(); updateNotificationBadge();
+    }catch(_){}
+  }
+}
+
+async function refreshFriendsLive(){
+  if (!cloudReady || !FRIENDS.length){ renderFriendList(); return; }
+  const emails = FRIENDS.map(f => f.email).filter(Boolean);
+  if (!emails.length) return;
+  try{
+    const res = await withTimeout(sb.from('game_saves').select('email,nickname,power,inventory').in('email', emails));
+    if (res.error) throw res.error;
+    (res.data || []).forEach(doc => friendDocsCache.set(doc.email, doc));
+    FRIENDS.forEach(f => { const d = friendDocsCache.get(f.email); if (d && d.nickname) f.nickname = d.nickname; });
+    renderFriendList();
+  }catch(e){ console.warn('刷新好友信息失败', e); renderFriendList(); }
+}
+
 function renderFriendList(){
   const wrap = document.getElementById('friendList'); wrap.innerHTML = '';
+  if (!currentEmail){ wrap.innerHTML = '<div class="empty-tip">请先登录后查看好友</div>'; return; }
+  if (!FRIENDS.length){ wrap.innerHTML = '<div class="empty-tip">还没有好友，搜索对方的唯一昵称发送好友申请吧</div>'; return; }
   FRIENDS.forEach(f => {
+    const doc = friendDocsCache.get(f.email);
+    const nick = (doc && doc.nickname) || f.nickname || '未知玩家';
+    const tradable = doc ? (doc.inventory || []).filter(c => { const ch = findChar(c.id); return ch && ch.rarity !== 'UR'; }).length : '...';
+    const powerText = doc ? fmt(doc.power || 0) : '...';
     const row = document.createElement('div'); row.className = 'friend-row';
-    const av = document.createElement('div'); av.className = 'friend-avatar'; av.textContent = f.avatar;
+    const av = document.createElement('div'); av.className = 'friend-avatar'; av.textContent = nick.slice(0,1).toUpperCase();
     const info = document.createElement('div'); info.className = 'friend-info';
-    info.innerHTML = '<div class="friend-name">' + escapeHtml(f.name) + (f.online ? ' 🟢' : '') + '</div><div class="friend-sub">持有 ' + f.inventory.length + ' 张 · 最高 ' + bestRarity(f) + '</div>';
-    const btn = document.createElement('button'); btn.className = 'friend-btn'; btn.textContent = '交换'; btn.disabled = f.inventory.length === 0; btn.onclick = () => openTrade(f.id);
-    row.appendChild(av); row.appendChild(info); row.appendChild(btn); wrap.appendChild(row);
+    info.innerHTML = '<div class="friend-name">' + escapeHtml(nick) + '</div><div class="friend-sub">战力 ' + powerText + ' · 可交换卡牌 ' + tradable + ' 张</div>';
+    const tradeBtn = document.createElement('button'); tradeBtn.className = 'friend-btn'; tradeBtn.textContent = '交换'; tradeBtn.disabled = !doc; tradeBtn.onclick = () => openTrade(f.email);
+    const delBtn = document.createElement('button'); delBtn.className = 'friend-del-btn'; delBtn.textContent = '删除'; delBtn.onclick = () => removeFriend(f.email);
+    row.appendChild(av); row.appendChild(info); row.appendChild(tradeBtn); row.appendChild(delBtn); wrap.appendChild(row);
   });
 }
 
-const RANDOM_NAMES = ['月下独酌','风之旅人','星野','千夜','雾岛','海盐柠檬','半糖去冰','晚风','拾光','荒野旅人'];
-const RANDOM_AVATARS = ['🌙','🌸','⭐','🍀','🎧','🐱','🦊','🌊','🔥','❄️'];
-function addRandomFriend(){
-  const used = new Set(FRIENDS.map(f => f.name));
-  let name = '';
-  do{ name = RANDOM_NAMES[Math.floor(Math.random()*RANDOM_NAMES.length)] + Math.floor(Math.random()*90+10); } while (used.has(name));
-  const inv = [];
-  for (let i = 0; i < 3 + Math.floor(Math.random()*3); i++){ const c = makeCard(); inv.push({ uid: genUid(), id: c.id, power: c.power }); }
-  FRIENDS.push({ id:'f'+genUid(), name, avatar:RANDOM_AVATARS[Math.floor(Math.random()*RANDOM_AVATARS.length)], online: Math.random() > 0.3, inventory: inv });
-  scheduleCloudSave(); renderFriendList(); toast('🎉 已添加好友「' + name + '」');
+async function removeFriend(email){
+  if (!confirm('确定删除该好友？')) return;
+  try{
+    const [myDoc, theirDoc] = await Promise.all([findSaveByEmail(currentEmail), findSaveByEmail(email)]);
+    const now = Date.now();
+    if (myDoc){
+      const newMyFriends = (Array.isArray(myDoc.friends) ? myDoc.friends : []).filter(f => f && f.email && f.email.toLowerCase() !== email.toLowerCase());
+      const r1 = await sb.from('game_saves').update({ friends: newMyFriends, updated_at: now }).eq('email', currentEmail);
+      if (r1.error) throw r1.error;
+      FRIENDS = newMyFriends;
+    }
+    if (theirDoc){
+      const newTheirFriends = (Array.isArray(theirDoc.friends) ? theirDoc.friends : []).filter(f => f && f.email && f.email.toLowerCase() !== currentEmail.toLowerCase());
+      const r2 = await sb.from('game_saves').update({ friends: newTheirFriends, updated_at: now }).eq('email', email);
+      if (r2.error) throw r2.error;
+    }
+    friendDocsCache.delete(email); renderFriendList(); toast('已删除好友');
+  }catch(e){ console.error(e); toast('删除失败：' + formatSbError(e)); }
 }
 
-function openTrade(fid){
-  const f = FRIENDS.find(x => x.id === fid); if (!f) return;
-  tradeState = { friendId:fid, theirUid:null, myUid:null };
-  document.getElementById('tradeTitle').textContent = '与 ' + f.name + ' 交换';
+async function checkFriendRelation(doc){
+  if (FRIENDS.some(f => f.email && f.email.toLowerCase() === doc.email.toLowerCase())) return { status: 'friend' };
+  const res1 = await sb.from('game_notifications').select('id').eq('type','friend_request').eq('status','pending').eq('from_email', currentEmail).eq('to_email', doc.email).limit(1);
+  if (res1.error) throw res1.error;
+  if ((res1.data || []).length) return { status: 'outgoing' };
+  const res2 = await sb.from('game_notifications').select('id').eq('type','friend_request').eq('status','pending').eq('from_email', doc.email).eq('to_email', currentEmail).limit(1);
+  if (res2.error) throw res2.error;
+  if ((res2.data || []).length) return { status: 'incoming' };
+  return { status: 'none' };
+}
+
+async function renderFriendSearchResult(doc){
+  const box = document.getElementById('friendSearchResult');
+  if (!doc){ box.innerHTML = ''; return; }
+  const tradable = (doc.inventory || []).filter(c => { const ch = findChar(c.id); return ch && ch.rarity !== 'UR'; }).length;
+  const relation = await checkFriendRelation(doc);
+  let btnHtml = '';
+  if (relation.status === 'friend') btnHtml = '<button class="friend-btn" disabled>已是好友</button>';
+  else if (relation.status === 'outgoing') btnHtml = '<button class="friend-btn" disabled>等待对方同意</button>';
+  else if (relation.status === 'incoming') btnHtml = '<button class="friend-btn" disabled>对方已申请，去通知同意</button>';
+  else btnHtml = '<button class="friend-btn" id="sendFriendReqBtn">发送好友申请</button>';
+
+  box.innerHTML = '<div class="friend-row">' +
+    '<div class="friend-avatar">' + escapeHtml((doc.nickname || '?').slice(0,1).toUpperCase()) + '</div>' +
+    '<div class="friend-info"><div class="friend-name">' + escapeHtml(doc.nickname) + '</div>' +
+    '<div class="friend-sub">战力 ' + fmt(doc.power || 0) + ' · 可交换卡牌 ' + tradable + ' 张</div></div>' +
+    btnHtml + '</div>';
+  const btn = document.getElementById('sendFriendReqBtn');
+  if (btn) btn.onclick = () => sendFriendRequest(doc);
+}
+
+async function sendFriendRequest(doc){
+  if (!currentEmail) return toast('请先登录');
+  try{
+    const relation = await checkFriendRelation(doc);
+    if (relation.status === 'friend') return toast('已经是好友了');
+    if (relation.status === 'outgoing') return toast('已发送申请，等待对方同意');
+    if (relation.status === 'incoming') return toast('对方已向你发送申请，请在上方通知中同意');
+    const now = Date.now();
+    const res = await sb.from('game_notifications').insert({
+      type:'friend_request', from_email: currentEmail, from_nickname: currentNickname,
+      to_email: doc.email, to_nickname: doc.nickname, status:'pending', payload:{}, created_at:now, updated_at:now
+    });
+    if (res.error) throw res.error;
+    toast('已发送好友申请，等待对方同意');
+    await fetchNotifications(); await renderFriendSearchResult(doc);
+  }catch(e){ console.error(e); toast('发送失败：' + formatSbError(e)); }
+}
+
+async function searchFriendByNickname(){
+  if (!currentEmail) return toast('请先登录');
+  const input = document.getElementById('friendSearchInput');
+  const nick = input.value.trim();
+  if (!nick) return toast('请输入对方昵称');
+  if (currentNickname && nick.toLowerCase() === currentNickname.toLowerCase()) return toast('不能添加自己为好友');
+  const box = document.getElementById('friendSearchResult'); box.innerHTML = '';
+  const btn = document.getElementById('friendSearchBtn'); btn.disabled = true; btn.textContent = '搜索中...';
+  try{
+    const doc = await findSaveByNickname(nick);
+    if (!doc){ toast('未找到该昵称对应的玩家'); return; }
+    if (doc.email.toLowerCase() === currentEmail.toLowerCase()) return toast('不能添加自己为好友');
+    await renderFriendSearchResult(doc);
+  }catch(e){ console.error(e); toast('搜索失败：' + formatSbError(e)); }
+  finally{ btn.disabled = false; btn.textContent = '搜索'; }
+}
+
+/* =========================================================
+   9. 交换弹窗（相同卡牌合并显示数量）
+   ========================================================= */
+async function openTrade(friendEmail){
+  const f = FRIENDS.find(x => x.email === friendEmail); if (!f) return toast('好友不存在');
+  tradeState = { friendEmail, theirUid:null, myUid:null, friendDoc:null };
+  document.getElementById('tradeTitle').textContent = '向 ' + (f.nickname || '好友') + ' 发送交换申请';
+  document.getElementById('tradePreview').textContent = '正在读取好友云端最新库存...';
+  document.getElementById('tradeConfirm').disabled = true;
+  document.getElementById('theirGrid').innerHTML = '<div class="empty-tip">读取中...</div>';
+  document.getElementById('myGrid').innerHTML = '';
   document.getElementById('tradeOverlay').classList.add('show');
-  renderTradePanel();
+  try{
+    const doc = await findSaveByEmail(friendEmail);
+    if (!doc){ document.getElementById('theirGrid').innerHTML = '<div class="empty-tip">好友数据不存在</div>'; return; }
+    tradeState.friendDoc = doc; friendDocsCache.set(friendEmail, doc); renderTradePanel();
+  }catch(e){
+    console.error(e);
+    document.getElementById('theirGrid').innerHTML = '<div class="empty-tip">读取失败：' + escapeHtml(formatSbError(e)) + '</div>';
+  }
 }
-function closeTrade(){ document.getElementById('tradeOverlay').classList.remove('show'); tradeState = { friendId:null, theirUid:null, myUid:null }; }
+function closeTrade(){ document.getElementById('tradeOverlay').classList.remove('show'); tradeState = { friendEmail:null, theirUid:null, myUid:null, friendDoc:null }; }
 
-function miniTradeCard(ch, uid, selected, onClick){
+/* 按角色 id 合并重复卡牌，保留代表实例用于交换 */
+function groupInventory(inv){
+  const list = (inv || []).filter(c => c && findChar(c.id));
+  const map = new Map();
+  list.forEach(inst => {
+    const ch = findChar(inst.id);
+    if (!map.has(inst.id)){
+      map.set(inst.id, {
+        id: inst.id,
+        char: ch,
+        repInst: inst,
+        count: 1
+      });
+    } else {
+      const g = map.get(inst.id);
+      g.count++;
+      // 保留战力较高的作为代表实例（仅用于显示/交换其一，不影响背包）
+      if ((inst.power || 0) > (g.repInst.power || 0)) g.repInst = inst;
+    }
+  });
+  const arr = Array.from(map.values());
+  arr.sort((a,b) => {
+    const d = RARITY_ORDER.indexOf(b.char.rarity) - RARITY_ORDER.indexOf(a.char.rarity);
+    if (d !== 0) return d;
+    return (a.char.name || '').localeCompare(b.char.name || '', 'zh');
+  });
+  return arr;
+}
+
+function miniTradeCard(ch, uid, selected, isUR, count, onClick){
   const el = document.createElement('div');
-  el.className = 'trade-card r-' + ch.rarity + (selected ? ' selected' : '');
-  el.innerHTML = '<div class="tc-badge">' + ch.rarity + '</div><img alt="' + escapeHtml(ch.name) + '"><div class="tc-name">' + escapeHtml(ch.name) + '</div>';
+  el.className = 'trade-card r-' + ch.rarity + (selected ? ' selected' : '') + (isUR ? ' ur-locked' : '');
+  el.innerHTML =
+    '<div class="tc-badge">' + ch.rarity + '</div>' +
+    '<div class="tc-count">×' + count + '</div>' +
+    '<img alt="' + escapeHtml(ch.name) + '">' +
+    '<div class="tc-name">' + escapeHtml(ch.name) + '</div>';
   attachImageFallback(el.querySelector('img'), ch);
-  el.onclick = onClick;
+  el.onclick = () => { if (isUR){ toast('UR 卡牌不可交换'); return; } onClick(); };
   return el;
 }
+
 function renderTradePanel(){
-  const f = FRIENDS.find(x => x.id === tradeState.friendId); if (!f) return;
+  const fdoc = tradeState.friendDoc; if (!fdoc) return;
+
   const theirGrid = document.getElementById('theirGrid'); theirGrid.innerHTML = '';
-  f.inventory.forEach(inst => {
-    const ch = findChar(inst.id); if (!ch) return;
-    theirGrid.appendChild(miniTradeCard(ch, inst.uid, tradeState.theirUid === inst.uid, () => {
-      tradeState.theirUid = tradeState.theirUid === inst.uid ? null : inst.uid;
-      renderTradePanel();
-    }));
-  });
-  const myGrid = document.getElementById('myGrid'); myGrid.innerHTML = '';
-  if (!state.inventory.length){
-    myGrid.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:13px;padding:16px;text-align:center;border:1px dashed var(--border);border-radius:12px;">你还没有卡牌，先去召唤吧</div>';
+  const theirGroups = groupInventory(fdoc.inventory);
+  if (!theirGroups.length){
+    theirGrid.innerHTML = '<div class="empty-tip" style="grid-column:1/-1">对方没有卡牌</div>';
   } else {
-    [...state.inventory].sort((a,b) => RARITY_ORDER.indexOf(findChar(b.id).rarity) - RARITY_ORDER.indexOf(findChar(a.id).rarity))
-      .forEach(inst => {
-        const ch = findChar(inst.id); if (!ch) return;
-        myGrid.appendChild(miniTradeCard(ch, inst.uid, tradeState.myUid === inst.uid, () => {
-          tradeState.myUid = tradeState.myUid === inst.uid ? null : inst.uid;
-          renderTradePanel();
-        }));
-      });
+    theirGroups.forEach(g => {
+      const ch = g.char;
+      const isUR = ch.rarity === 'UR';
+      const repUid = g.repInst.uid;
+      theirGrid.appendChild(miniTradeCard(ch, repUid, tradeState.theirUid === repUid, isUR, g.count, () => {
+        tradeState.theirUid = tradeState.theirUid === repUid ? null : repUid;
+        renderTradePanel();
+      }));
+    });
   }
+
+  const myGrid = document.getElementById('myGrid'); myGrid.innerHTML = '';
+  const myGroups = groupInventory(state.inventory);
+  if (!myGroups.length){
+    myGrid.innerHTML = '<div class="empty-tip" style="grid-column:1/-1">你还没有卡牌，先去召唤吧</div>';
+  } else {
+    myGroups.forEach(g => {
+      const ch = g.char;
+      const isUR = ch.rarity === 'UR';
+      const repUid = g.repInst.uid;
+      myGrid.appendChild(miniTradeCard(ch, repUid, tradeState.myUid === repUid, isUR, g.count, () => {
+        tradeState.myUid = tradeState.myUid === repUid ? null : repUid;
+        renderTradePanel();
+      }));
+    });
+  }
+
   updateTradePreview();
 }
+
 function computeTrade(){
-  if (!tradeState.friendId || !tradeState.theirUid || !tradeState.myUid) return null;
-  const f = FRIENDS.find(x => x.id === tradeState.friendId); if (!f) return null;
-  const theirInst = f.inventory.find(c => c.uid === tradeState.theirUid);
+  if (!tradeState.friendEmail || !tradeState.theirUid || !tradeState.myUid) return null;
+  const fdoc = tradeState.friendDoc; if (!fdoc) return null;
+  const theirInst = (fdoc.inventory || []).find(c => c.uid === tradeState.theirUid);
   const myInst = state.inventory.find(c => c.uid === tradeState.myUid);
   if (!theirInst || !myInst) return null;
   const theirCh = findChar(theirInst.id), myCh = findChar(myInst.id);
   if (!theirCh || !myCh) return null;
+  if (myCh.rarity === 'UR' || theirCh.rarity === 'UR') return null;
   const fee = RARITY_ORDER.indexOf(myCh.rarity) < RARITY_ORDER.indexOf(theirCh.rarity)
     ? Math.max(0, RARITY_VALUE[theirCh.rarity] - RARITY_VALUE[myCh.rarity]) : 0;
   return { theirInst, myInst, theirCh, myCh, fee };
 }
+
 function updateTradePreview(){
   const el = document.getElementById('tradePreview'), btn = document.getElementById('tradeConfirm'), t = computeTrade();
-  if (!t){ el.innerHTML = '请从双方各选择一张卡牌'; btn.disabled = true; return; }
-  el.innerHTML = '<div><b>' + escapeHtml(t.myCh.name) + ' (' + t.myCh.rarity + ')</b> ⇄ <b>' + escapeHtml(t.theirCh.name) + ' (' + t.theirCh.rarity + ')</b></div>' +
-    (t.fee > 0 ? '<div>低换高需补 <b>💎 ' + fmt(t.fee) + '</b>' + (t.fee > state.diamonds ? '（钻石不足）' : '') + '</div>' : '<div style="color:#2ea86f">无需补钻石</div>');
+  if (!t){ el.innerHTML = '请从双方各选择一张非 UR 卡牌（UR 只能通过抽取获得）'; btn.disabled = true; return; }
+  const feeHtml = t.fee > 0
+    ? '<div>你作为发起方需补差价 <b>💎 ' + fmt(t.fee) + '</b>' + (t.fee > state.diamonds ? '（钻石不足）' : '') + '，对方同意后该差价会转入对方账户</div>'
+    : '<div style="color:#2ea86f">无需补钻石</div>';
+  el.innerHTML = '<div><b>' + escapeHtml(t.myCh.name) + ' (' + t.myCh.rarity + ')</b> ⇄ <b>' + escapeHtml(t.theirCh.name) + ' (' + t.theirCh.rarity + ')</b></div>' + feeHtml +
+    '<div style="margin-top:4px;color:var(--muted);font-size:12px">发送后需对方同意才会真正交换</div>';
   btn.disabled = t.fee > state.diamonds;
 }
-function doTrade(){
-  const t = computeTrade(); if (!t || t.fee > state.diamonds) return;
-  const f = FRIENDS.find(x => x.id === tradeState.friendId); if (!f) return;
 
-  state.diamonds -= t.fee;
-  state.inventory = state.inventory.filter(c => c.uid !== t.myInst.uid); f.inventory.push(t.myInst);
-  f.inventory = f.inventory.filter(c => c.uid !== t.theirInst.uid); state.inventory.push(t.theirInst);
-
-  recalcPower(); updateHUD(); closeTrade(); renderDex(); renderFriendList(); renderRank();
-  scheduleCloudSave();
-  toast('🎉 交换成功：获得「' + t.theirCh.name + '」' + (t.fee > 0 ? '，消耗 💎 ' + fmt(t.fee) : ''));
-}
-
-function randInt(a,b){ return Math.floor(a + Math.random()*(b-a+1)); }
-function getLeaderboard(){
-  if (LEADERBOARD) return LEADERBOARD;
-  const A = ['星','夜','孤','苍','千','霜','极','白','紫','雷','风','月','雪','炎','影','光','暗','晨','暮','幻','赤','青','银','金','冰','焰','梦','云'];
-  const B = ['尘','雨','蓝','夏','猫','华','光','焰','霜','语','歌','舞','刃','心','梦','痕','者','神','客','狼','狐','鹰','龙','渊','穹','曦','冥','岚'];
-  const E = ['🌙','⭐','🔥','❄️','⚡','🌊','🍀','🌸','🗡️','🐉','🦊','👑','🌌'];
-  const used = new Set(), list = [];
-  for (let i=0; i<99; i++){
-    let name;
-    do{ name = A[randInt(0,A.length-1)] + B[randInt(0,B.length-1)]; } while(used.has(name));
-    used.add(name);
-    list.push({ name, power: Math.round(120000*Math.pow(0.955,i)) + randInt(0,800), avatar:E[randInt(0,E.length-1)] });
-  }
-  list.sort((a,b)=>b.power-a.power);
-  LEADERBOARD = list;
-  return list;
-}
-function renderRank(){
-  const myName = currentNickname ? (currentNickname + '（我）') : '我（冒险者）';
-  const list = getLeaderboard().concat([{ name: myName, power: state.power, avatar:'🌟', me:true }])
-    .sort((a,b)=>b.power-a.power).slice(0,100);
-  const wrap = document.getElementById('rankList'); wrap.innerHTML = '';
-  list.forEach((p,i) => {
-    const row = document.createElement('div');
-    let cls = 'rank-row';
-    if (i===0) cls += ' top1'; else if (i===1) cls += ' top2'; else if (i===2) cls += ' top3';
-    if (p.me) cls += ' me';
-    row.className = cls;
-    row.innerHTML = '<div class="rank-no">' + (i+1) + '</div><div class="rank-avatar">' + p.avatar + '</div><div class="rank-name">' + escapeHtml(p.name) + '</div><div class="rank-power">⚔ ' + fmt(p.power) + '</div>';
-    wrap.appendChild(row);
-  });
+async function sendTradeRequest(){
+  const t = computeTrade();
+  if (!t) return toast('请选择有效的非 UR 卡牌');
+  if (t.fee > state.diamonds) return toast('💎 钻石不足，无法补差价');
+  if (t.myCh.rarity === 'UR' || t.theirCh.rarity === 'UR') return toast('UR 卡牌不可交换');
+  const friendEmail = tradeState.friendEmail, friendDoc = tradeState.friendDoc;
+  const btn = document.getElementById('tradeConfirm'); btn.disabled = true; btn.textContent = '发送中...';
+  try{
+    const payload = {
+      fromCardUid: t.myInst.uid, fromCardId: t.myCh.id, fromCardName: t.myCh.name, fromRarity: t.myCh.rarity, fromPower: t.myInst.power,
+      toCardUid: t.theirInst.uid, toCardId: t.theirCh.id, toCardName: t.theirCh.name, toRarity: t.theirCh.rarity, toPower: t.theirInst.power,
+      fee: t.fee
+    };
+    const now = Date.now();
+    const res = await sb.from('game_notifications').insert({
+      type:'trade_request', from_email: currentEmail, from_nickname: currentNickname,
+      to_email: friendEmail, to_nickname: (friendDoc && friendDoc.nickname) || '',
+      status:'pending', payload, created_at:now, updated_at:now
+    });
+    if (res.error) throw res.error;
+    closeTrade(); await fetchNotifications();
+    toast('已发送交换申请，等待对方在通知中同意');
+  }catch(e){ console.error(e); toast('发送失败：' + formatSbError(e)); }
+  finally{ btn.disabled = false; btn.textContent = '发送交换申请'; }
 }
 
 /* =========================================================
-   7. 启动与绑定
+   10. 战力排行榜
+   ========================================================= */
+let rankSeq = 0;
+async function renderRank(){
+  const wrap = document.getElementById('rankList');
+  if (!cloudReady){ wrap.innerHTML = '<div class="empty-tip">云端未连接，无法加载排行榜</div>'; return; }
+  const token = ++rankSeq;
+  wrap.innerHTML = '<div class="empty-tip">正在读取真实战力排行...</div>';
+  try{
+    const res = await withTimeout(
+      sb.from('game_saves').select('email,nickname,power,pulls,diamonds').order('power', { ascending: false }).limit(200),
+      12000
+    );
+    if (res.error) throw res.error;
+    if (token !== rankSeq) return;
+
+    const list = (res.data || []).filter(p => p && p.nickname && String(p.nickname).trim() !== '').slice(0, 100);
+    if (!list.length){ wrap.innerHTML = '<div class="empty-tip">暂无玩家上榜，快去抽卡提升战力吧</div>'; return; }
+
+    wrap.innerHTML = '';
+    let myInTop = false;
+    list.forEach((p, i) => {
+      const isMe = currentEmail && p.email && p.email.toLowerCase() === currentEmail.toLowerCase();
+      if (isMe) myInTop = true;
+      const row = document.createElement('div');
+      let cls = 'rank-row';
+      if (i === 0) cls += ' top1'; else if (i === 1) cls += ' top2'; else if (i === 2) cls += ' top3';
+      if (isMe) cls += ' me';
+      row.className = cls;
+      row.innerHTML = '<div class="rank-no">' + (i+1) + '</div>' +
+        '<div class="rank-avatar">' + escapeHtml((p.nickname || '?').slice(0,1).toUpperCase()) + '</div>' +
+        '<div class="rank-name">' + escapeHtml(p.nickname || '未命名') + (isMe ? '（我）' : '') + '</div>' +
+        '<div class="rank-power">⚔ ' + fmt(p.power || 0) + '</div>';
+      wrap.appendChild(row);
+    });
+
+    if (currentEmail && currentNickname && !myInTop){
+      let myRank = 1;
+      try{
+        const aboveRes = await withTimeout(
+          sb.from('game_saves').select('email,nickname,power').gt('power', state.power || 0).limit(1000), 6000
+        );
+        if (!aboveRes.error){
+          const above = (aboveRes.data || []).filter(x => x && x.nickname && String(x.nickname).trim() !== '');
+          myRank = above.length + 1;
+        }
+      }catch(_){}
+
+      const div = document.createElement('div');
+      div.className = 'rank-me-divider';
+      div.textContent = '··· 我的排名 ···';
+      wrap.appendChild(div);
+
+      const row = document.createElement('div');
+      row.className = 'rank-row me';
+      row.innerHTML = '<div class="rank-no">' + myRank + '</div>' +
+        '<div class="rank-avatar">' + escapeHtml((currentNickname || '?').slice(0,1).toUpperCase()) + '</div>' +
+        '<div class="rank-name">' + escapeHtml(currentNickname) + '（我）</div>' +
+        '<div class="rank-power">⚔ ' + fmt(state.power || 0) + '</div>';
+      wrap.appendChild(row);
+    }
+  }catch(e){
+    console.error('读取排行榜失败', e);
+    if (token === rankSeq){
+      wrap.innerHTML = '<div class="empty-tip">排行榜读取失败：' + escapeHtml(formatSbError(e)) + '</div>';
+    }
+  }
+}
+
+/* =========================================================
+   11. 启动与事件
    ========================================================= */
 let toastTimer = null;
 function toast(msg){
@@ -1254,7 +1656,7 @@ function toast(msg){
   t.textContent = msg;
   requestAnimationFrame(() => t.classList.add('show'));
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
 function initBanner(){
@@ -1273,46 +1675,77 @@ function bind(){
   document.getElementById('nickConfirmBtn').addEventListener('click', confirmNickname);
   document.getElementById('nickInput').addEventListener('keydown', e => { if (e.key === 'Enter') confirmNickname(); });
   document.getElementById('logoutBtn').addEventListener('click', logout);
-  document.getElementById('syncBadge').addEventListener('click', manualSync);
+  document.getElementById('syncBadge').addEventListener('click', async () => {
+    if (!currentEmail) return toast('请先登录');
+    try{
+      await saveToCloud(); await pullFromCloud(true); await fetchNotifications(); await refreshFriendsLive();
+      toast('已与云端同步');
+    }catch(e){ toast('同步失败：' + formatSbError(e)); }
+  });
   document.getElementById('signinBtn').addEventListener('click', doDailySignIn);
 
   document.getElementById('pull1').addEventListener('click', () => doPull(1));
   document.getElementById('pull10').addEventListener('click', () => doPull(10));
   document.getElementById('resultClose').addEventListener('click', () => {
     document.getElementById('resultOverlay').classList.remove('show');
-    renderDex(); renderRank();
+    renderDex();
   });
-  document.getElementById('addFriendBtn').addEventListener('click', addRandomFriend);
+
+  document.getElementById('friendSearchBtn').addEventListener('click', searchFriendByNickname);
+  document.getElementById('friendSearchInput').addEventListener('keydown', e => { if (e.key === 'Enter') searchFriendByNickname(); });
+  document.getElementById('refreshFriendsBtn').addEventListener('click', async () => {
+    await refreshFriendsLive(); await fetchNotifications(); renderNotifications(); toast('好友与通知已刷新');
+  });
+  document.getElementById('refreshNotifBtn').addEventListener('click', async (e) => {
+    e.stopPropagation(); await fetchNotifications(); renderNotifications(); toast('通知已刷新');
+  });
+  document.getElementById('refreshRankBtn').addEventListener('click', renderRank);
+
+  document.getElementById('notifHead').addEventListener('click', toggleNotifCollapse);
+  document.getElementById('toggleNotifBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleNotifCollapse(); });
+
   document.getElementById('tradeClose').addEventListener('click', closeTrade);
-  document.getElementById('tradeConfirm').addEventListener('click', doTrade);
+  document.getElementById('tradeConfirm').addEventListener('click', sendTradeRequest);
 
   document.querySelectorAll('.tabbar button').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const tab = btn.dataset.tab;
       document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.getElementById('panel-' + tab).classList.add('active');
+
       if (tab === 'dex') renderDex();
-      if (tab === 'friend') renderFriendList();
+      if (tab === 'friend'){
+        renderFriendList();
+        await fetchNotifications();
+        renderNotifications();
+        await refreshFriendsLive();
+      }
       if (tab === 'rank') renderRank();
       if (currentEmail) pullFromCloud(false);
     });
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && currentEmail) pullFromCloud(false);
-  });
-  window.addEventListener('focus', () => {
-    if (currentEmail) pullFromCloud(false);
+    if (!document.hidden && currentEmail){
+      pullFromCloud(false);
+      fetchNotifications();
+      if (document.getElementById('panel-friend').classList.contains('active')){
+        renderNotifications(); refreshFriendsLive();
+      }
+    }
   });
 }
 
 async function init(){
   initSupabase();
+  await loadCardsFromCloud();
   bind();
   initBanner();
   updateHUD();
   updateSigninUI();
+  updateNotificationBadge();
+  renderNotifications();
 
   if (!cloudReady){
     setCloudStatus('⚠️ 云端未初始化', 'err');
@@ -1340,11 +1773,13 @@ async function init(){
     }
   }
 
-  // 已移除每秒自动加钻；仅定时拉取云端
   setInterval(() => {
-    if (currentEmail && !document.hidden) pullFromCloud(false);
+    if (!currentEmail || document.hidden) return;
+    pullFromCloud(false);
+    fetchNotifications();
   }, 6000);
 }
+
 init();
 </script>
 </body>
